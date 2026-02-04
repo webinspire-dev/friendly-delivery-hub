@@ -1,0 +1,429 @@
+import { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { 
+  MapPin, 
+  LogOut, 
+  User, 
+  Phone, 
+  Star, 
+  Package, 
+  Clock,
+  Settings,
+  Loader2,
+  Save,
+  CheckCircle
+} from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import type { User as SupabaseUser, Session } from '@supabase/supabase-js';
+
+interface CourierProfile {
+  id: string;
+  user_id: string;
+  full_name: string;
+  phone: string;
+  city: string | null;
+  vehicle_type: string | null;
+  bio: string | null;
+  is_available: boolean;
+  is_verified: boolean;
+  total_deliveries: number;
+  rating: number;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+const CourierDashboard = () => {
+  const { t, direction, language, setLanguage } = useLanguage();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  
+  const [user, setUser] = useState<SupabaseUser | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [profile, setProfile] = useState<CourierProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isAvailable, setIsAvailable] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    full_name: '',
+    phone: '',
+    city: '',
+    vehicle_type: 'moto',
+    bio: '',
+  });
+
+  // Auth state listener
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      
+      if (!session) {
+        navigate('/courier/login');
+      }
+    });
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      
+      if (!session) {
+        navigate('/courier/login');
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [navigate]);
+
+  // Fetch profile when user is available
+  useEffect(() => {
+    if (user) {
+      fetchProfile();
+    }
+  }, [user]);
+
+  const fetchProfile = async () => {
+    if (!user) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('courier_profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Error fetching profile:', error);
+        return;
+      }
+
+      if (data) {
+        setProfile(data);
+        setIsAvailable(data.is_available ?? false);
+        setFormData({
+          full_name: data.full_name || '',
+          phone: data.phone || '',
+          city: data.city || '',
+          vehicle_type: data.vehicle_type || 'moto',
+          bio: data.bio || '',
+        });
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleAvailabilityToggle = async (checked: boolean) => {
+    if (!profile) return;
+    
+    setIsAvailable(checked);
+    
+    try {
+      const { error } = await supabase
+        .from('courier_profiles')
+        .update({ is_available: checked })
+        .eq('user_id', user?.id);
+
+      if (error) throw error;
+
+      toast({
+        title: checked ? t('dashboard.availableNow') : t('dashboard.unavailableNow'),
+        description: checked ? t('dashboard.availableMessage') : t('dashboard.unavailableMessage'),
+      });
+    } catch (error) {
+      setIsAvailable(!checked);
+      toast({
+        title: t('dashboard.error'),
+        description: t('dashboard.updateError'),
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    if (!user) return;
+    
+    setIsSaving(true);
+    
+    try {
+      const { error } = await supabase
+        .from('courier_profiles')
+        .update({
+          full_name: formData.full_name,
+          phone: formData.phone,
+          city: formData.city,
+          vehicle_type: formData.vehicle_type,
+          bio: formData.bio,
+        })
+        .eq('user_id', user.id);
+
+      if (error) throw error;
+
+      toast({
+        title: t('dashboard.saved'),
+        description: t('dashboard.profileUpdated'),
+      });
+
+      fetchProfile();
+    } catch (error) {
+      toast({
+        title: t('dashboard.error'),
+        description: t('dashboard.updateError'),
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate('/');
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background" dir={direction}>
+      {/* Header */}
+      <header className="bg-background/80 backdrop-blur-lg border-b border-border sticky top-0 z-50">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between h-16">
+            <Link to="/" className="flex items-center gap-2">
+              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
+                <MapPin className="w-5 h-5 text-primary-foreground" />
+              </div>
+              <span className="font-bold text-lg text-foreground hidden sm:block">
+                Livreur<span className="text-primary">ADM</span>
+              </span>
+            </Link>
+
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setLanguage(language === 'fr' ? 'ar' : 'fr')}
+                className="px-3 py-1.5 rounded-lg bg-secondary text-sm font-medium hover:bg-secondary/80 transition-colors"
+              >
+                {language === 'fr' ? 'العربية' : 'FR'}
+              </button>
+              
+              <Button variant="outline" size="sm" onClick={handleLogout}>
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline ms-2">{t('dashboard.logout')}</span>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-8">
+        {/* Welcome Section */}
+        <div className="mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">
+            {t('dashboard.welcome')}, {profile?.full_name || user?.email}!
+          </h1>
+          <p className="text-muted-foreground">{t('dashboard.subtitle')}</p>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <Card>
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                <Package className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-foreground">{profile?.total_deliveries || 0}</p>
+                <p className="text-sm text-muted-foreground">{t('dashboard.deliveries')}</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
+                <Star className="w-6 h-6 text-accent" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-foreground">{profile?.rating?.toFixed(1) || '5.0'}</p>
+                <p className="text-sm text-muted-foreground">{t('dashboard.rating')}</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${isAvailable ? 'bg-green-500/10' : 'bg-red-500/10'}`}>
+                <Clock className={`w-6 h-6 ${isAvailable ? 'text-green-500' : 'text-red-500'}`} />
+              </div>
+              <div>
+                <p className={`text-lg font-bold ${isAvailable ? 'text-green-500' : 'text-red-500'}`}>
+                  {isAvailable ? t('dashboard.available') : t('dashboard.unavailable')}
+                </p>
+                <p className="text-sm text-muted-foreground">{t('dashboard.status')}</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${profile?.is_verified ? 'bg-primary/10' : 'bg-muted'}`}>
+                <CheckCircle className={`w-6 h-6 ${profile?.is_verified ? 'text-primary' : 'text-muted-foreground'}`} />
+              </div>
+              <div>
+                <p className={`text-lg font-bold ${profile?.is_verified ? 'text-primary' : 'text-muted-foreground'}`}>
+                  {profile?.is_verified ? t('dashboard.verified') : t('dashboard.notVerified')}
+                </p>
+                <p className="text-sm text-muted-foreground">{t('dashboard.account')}</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-6">
+          {/* Availability Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="w-5 h-5 text-primary" />
+                {t('dashboard.availability')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between p-4 rounded-xl bg-secondary/50">
+                <div>
+                  <p className="font-medium text-foreground">{t('dashboard.availableForDelivery')}</p>
+                  <p className="text-sm text-muted-foreground">{t('dashboard.availabilityDescription')}</p>
+                </div>
+                <Switch
+                  checked={isAvailable}
+                  onCheckedChange={handleAvailabilityToggle}
+                />
+              </div>
+              
+              <div className={`mt-4 p-4 rounded-xl ${isAvailable ? 'bg-green-500/10 border border-green-500/20' : 'bg-red-500/10 border border-red-500/20'}`}>
+                <p className={`text-sm ${isAvailable ? 'text-green-600' : 'text-red-600'}`}>
+                  {isAvailable ? t('dashboard.visibleToClients') : t('dashboard.hiddenFromClients')}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Profile Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <User className="w-5 h-5 text-primary" />
+                {t('dashboard.profile')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="full_name">{t('dashboard.fullName')}</Label>
+                  <Input
+                    id="full_name"
+                    name="full_name"
+                    value={formData.full_name}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="phone">{t('dashboard.phone')}</Label>
+                  <Input
+                    id="phone"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="city">{t('dashboard.city')}</Label>
+                  <select
+                    id="city"
+                    name="city"
+                    value={formData.city}
+                    onChange={handleChange}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  >
+                    <option value="">{t('hero.selectCity')}</option>
+                    <option value="casablanca">{t('cities.casablanca')}</option>
+                    <option value="rabat">{t('cities.rabat')}</option>
+                    <option value="marrakech">{t('cities.marrakech')}</option>
+                    <option value="tanger">{t('cities.tanger')}</option>
+                    <option value="fes">{t('cities.fes')}</option>
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="vehicle_type">{t('dashboard.vehicleType')}</Label>
+                  <select
+                    id="vehicle_type"
+                    name="vehicle_type"
+                    value={formData.vehicle_type}
+                    onChange={handleChange}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  >
+                    <option value="moto">{t('vehicle.moto')}</option>
+                    <option value="velo">{t('vehicle.velo')}</option>
+                    <option value="voiture">{t('vehicle.voiture')}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="bio">{t('dashboard.bio')}</Label>
+                <textarea
+                  id="bio"
+                  name="bio"
+                  value={formData.bio}
+                  onChange={handleChange}
+                  rows={3}
+                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  placeholder={t('dashboard.bioPlaceholder')}
+                />
+              </div>
+
+              <Button onClick={handleSaveProfile} disabled={isSaving} className="w-full">
+                {isSaving ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    {t('dashboard.saving')}
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-4 h-4" />
+                    {t('dashboard.saveProfile')}
+                  </>
+                )}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default CourierDashboard;
