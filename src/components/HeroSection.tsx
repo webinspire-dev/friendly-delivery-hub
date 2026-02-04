@@ -1,16 +1,16 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { ChevronDown, MapPin, Bike, Car, Zap, Navigation, Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
 
-const cities = [
-  { id: 'casablanca', key: 'cities.casablanca' },
-  { id: 'rabat', key: 'cities.rabat' },
-  { id: 'marrakech', key: 'cities.marrakech' },
-  { id: 'tanger', key: 'cities.tanger' },
-  { id: 'fes', key: 'cities.fes' },
-];
+interface City {
+  id: string;
+  name: string;
+  name_ar: string | null;
+  is_active: boolean;
+}
 
 const HeroSection = () => {
   const { t, direction } = useLanguage();
@@ -19,6 +19,29 @@ const HeroSection = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState('');
+  const [cities, setCities] = useState<City[]>([]);
+  const [isLoadingCities, setIsLoadingCities] = useState(true);
+
+  useEffect(() => {
+    const fetchCities = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('cities')
+          .select('*')
+          .eq('is_active', true)
+          .order('name', { ascending: true });
+
+        if (error) throw error;
+        setCities(data || []);
+      } catch (error) {
+        console.error('Error fetching cities:', error);
+      } finally {
+        setIsLoadingCities(false);
+      }
+    };
+
+    fetchCities();
+  }, []);
 
   const handleSearch = () => {
     if (selectedCity) {
@@ -142,27 +165,43 @@ const HeroSection = () => {
                     <div className="flex items-center gap-3">
                       <MapPin className="w-5 h-5 text-primary" />
                       <span className={selectedCity ? 'text-foreground' : 'text-muted-foreground'}>
-                        {selectedCity ? t(`cities.${selectedCity}`) : t('hero.selectCity')}
+                        {selectedCity 
+                          ? (direction === 'rtl' 
+                              ? cities.find(c => c.name === selectedCity)?.name_ar || selectedCity.replace(/_/g, ' ')
+                              : selectedCity.replace(/_/g, ' '))
+                          : t('hero.selectCity')}
                       </span>
                     </div>
                     <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
                   </button>
 
                   {dropdownOpen && (
-                    <div className="absolute top-full left-0 right-0 mt-2 bg-card border border-border rounded-xl shadow-lg overflow-hidden z-20">
-                      {cities.map((city) => (
-                        <button
-                          key={city.id}
-                          onClick={() => {
-                            setSelectedCity(city.id);
-                            setDropdownOpen(false);
-                          }}
-                          className="w-full px-5 py-3 text-left hover:bg-secondary transition-colors flex items-center gap-3"
-                        >
-                          <MapPin className="w-4 h-4 text-muted-foreground" />
-                          {t(city.key)}
-                        </button>
-                      ))}
+                    <div className="absolute top-full left-0 right-0 mt-2 bg-card border border-border rounded-xl shadow-lg overflow-hidden z-20 max-h-60 overflow-y-auto">
+                      {isLoadingCities ? (
+                        <div className="px-5 py-3 flex items-center justify-center">
+                          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                        </div>
+                      ) : cities.length === 0 ? (
+                        <div className="px-5 py-3 text-muted-foreground text-center">
+                          {direction === 'rtl' ? 'لا توجد مدن متاحة' : 'Aucune ville disponible'}
+                        </div>
+                      ) : (
+                        cities.map((city) => (
+                          <button
+                            key={city.id}
+                            onClick={() => {
+                              setSelectedCity(city.name);
+                              setDropdownOpen(false);
+                            }}
+                            className="w-full px-5 py-3 text-left hover:bg-secondary transition-colors flex items-center gap-3 capitalize"
+                          >
+                            <MapPin className="w-4 h-4 text-muted-foreground" />
+                            {direction === 'rtl' 
+                              ? city.name_ar || city.name.replace(/_/g, ' ')
+                              : city.name.replace(/_/g, ' ')}
+                          </button>
+                        ))
+                      )}
                     </div>
                   )}
                 </div>
