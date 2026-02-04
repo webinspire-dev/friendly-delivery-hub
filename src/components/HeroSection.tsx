@@ -1,6 +1,6 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
-import { ChevronDown, MapPin, Bike, Car, Zap } from 'lucide-react';
+import { ChevronDown, MapPin, Bike, Car, Zap, Navigation, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -17,11 +17,55 @@ const HeroSection = () => {
   const navigate = useNavigate();
   const [selectedCity, setSelectedCity] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState('');
 
   const handleSearch = () => {
     if (selectedCity) {
       navigate(`/search?city=${selectedCity}`);
     }
+  };
+
+  const handleLocationSearch = () => {
+    setIsLocating(true);
+    setLocationError('');
+
+    if (!navigator.geolocation) {
+      setLocationError(direction === 'rtl' ? 'المتصفح لا يدعم تحديد الموقع' : 'La géolocalisation n\'est pas supportée');
+      setIsLocating(false);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        setIsLocating(false);
+        navigate(`/search?lat=${latitude}&lng=${longitude}&mode=nearby`);
+      },
+      (error) => {
+        setIsLocating(false);
+        let message = '';
+        switch (error.code) {
+          case error.PERMISSION_DENIED:
+            message = direction === 'rtl' ? 'تم رفض إذن الموقع' : 'Permission de localisation refusée';
+            break;
+          case error.POSITION_UNAVAILABLE:
+            message = direction === 'rtl' ? 'الموقع غير متاح' : 'Position non disponible';
+            break;
+          case error.TIMEOUT:
+            message = direction === 'rtl' ? 'انتهت مهلة طلب الموقع' : 'Délai de localisation dépassé';
+            break;
+          default:
+            message = direction === 'rtl' ? 'خطأ في تحديد الموقع' : 'Erreur de géolocalisation';
+        }
+        setLocationError(message);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
+      }
+    );
   };
 
   return (
@@ -56,49 +100,82 @@ const HeroSection = () => {
               {t('hero.subtitle')}
             </p>
 
-            {/* City Selector */}
-            <div className="flex flex-col sm:flex-row gap-4 max-w-lg">
-              <div className="relative flex-1">
-                <button
-                  onClick={() => setDropdownOpen(!dropdownOpen)}
-                  className="w-full flex items-center justify-between gap-3 px-5 py-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-colors text-left"
-                >
-                  <div className="flex items-center gap-3">
-                    <MapPin className="w-5 h-5 text-primary" />
-                    <span className={selectedCity ? 'text-foreground' : 'text-muted-foreground'}>
-                      {selectedCity ? t(`cities.${selectedCity}`) : t('hero.selectCity')}
-                    </span>
-                  </div>
-                  <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
-                </button>
-
-                {dropdownOpen && (
-                  <div className="absolute top-full left-0 right-0 mt-2 bg-card border border-border rounded-xl shadow-lg overflow-hidden z-20">
-                    {cities.map((city) => (
-                      <button
-                        key={city.id}
-                        onClick={() => {
-                          setSelectedCity(city.id);
-                          setDropdownOpen(false);
-                        }}
-                        className="w-full px-5 py-3 text-left hover:bg-secondary transition-colors flex items-center gap-3"
-                      >
-                        <MapPin className="w-4 h-4 text-muted-foreground" />
-                        {t(city.key)}
-                      </button>
-                    ))}
-                  </div>
+            {/* Search Options */}
+            <div className="space-y-4 max-w-lg">
+              {/* GPS Location Button */}
+              <button
+                onClick={handleLocationSearch}
+                disabled={isLocating}
+                className="w-full flex items-center justify-center gap-3 px-5 py-4 rounded-xl bg-accent text-accent-foreground hover:bg-accent/90 transition-colors font-semibold disabled:opacity-70"
+              >
+                {isLocating ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>{direction === 'rtl' ? 'جاري تحديد موقعك...' : 'Localisation en cours...'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Navigation className="w-5 h-5" />
+                    <span>{direction === 'rtl' ? 'استخدم موقعي الحالي' : 'Utiliser ma position actuelle'}</span>
+                  </>
                 )}
+              </button>
+
+              {locationError && (
+                <p className="text-sm text-destructive text-center">{locationError}</p>
+              )}
+
+              {/* Divider */}
+              <div className="flex items-center gap-4">
+                <div className="flex-1 h-px bg-border" />
+                <span className="text-sm text-muted-foreground">{direction === 'rtl' ? 'أو' : 'ou'}</span>
+                <div className="flex-1 h-px bg-border" />
               </div>
 
-              <Button 
-                size="lg" 
-                className="px-8 py-4 h-auto text-base font-semibold"
-                onClick={handleSearch}
-                disabled={!selectedCity}
-              >
-                {t('hero.cta')}
-              </Button>
+              {/* City Selector */}
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="relative flex-1">
+                  <button
+                    onClick={() => setDropdownOpen(!dropdownOpen)}
+                    className="w-full flex items-center justify-between gap-3 px-5 py-4 rounded-xl bg-card border border-border hover:border-primary/50 transition-colors text-left"
+                  >
+                    <div className="flex items-center gap-3">
+                      <MapPin className="w-5 h-5 text-primary" />
+                      <span className={selectedCity ? 'text-foreground' : 'text-muted-foreground'}>
+                        {selectedCity ? t(`cities.${selectedCity}`) : t('hero.selectCity')}
+                      </span>
+                    </div>
+                    <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {dropdownOpen && (
+                    <div className="absolute top-full left-0 right-0 mt-2 bg-card border border-border rounded-xl shadow-lg overflow-hidden z-20">
+                      {cities.map((city) => (
+                        <button
+                          key={city.id}
+                          onClick={() => {
+                            setSelectedCity(city.id);
+                            setDropdownOpen(false);
+                          }}
+                          className="w-full px-5 py-3 text-left hover:bg-secondary transition-colors flex items-center gap-3"
+                        >
+                          <MapPin className="w-4 h-4 text-muted-foreground" />
+                          {t(city.key)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <Button 
+                  size="lg" 
+                  className="px-8 py-4 h-auto text-base font-semibold"
+                  onClick={handleSearch}
+                  disabled={!selectedCity}
+                >
+                  {t('hero.cta')}
+                </Button>
+              </div>
             </div>
 
             {/* Stats */}

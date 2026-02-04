@@ -4,9 +4,10 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CourierCard from '@/components/CourierCard';
 import { Button } from '@/components/ui/button';
-import { MapPin, Filter, SlidersHorizontal, ArrowLeft, Bike, Car, Search } from 'lucide-react';
-import { useState } from 'react';
+import { MapPin, SlidersHorizontal, ArrowLeft, Bike, Car, Search, Navigation } from 'lucide-react';
+import { useState, useMemo } from 'react';
 
+// Mock courier data with GPS coordinates
 const allCouriers = [
   {
     id: '1',
@@ -17,6 +18,8 @@ const allCouriers = [
     deliveries: 234,
     isAvailable: true,
     isVerified: true,
+    lat: 33.5731,
+    lng: -7.5898,
   },
   {
     id: '2',
@@ -27,6 +30,8 @@ const allCouriers = [
     deliveries: 567,
     isAvailable: true,
     isVerified: true,
+    lat: 34.0209,
+    lng: -6.8416,
   },
   {
     id: '3',
@@ -37,6 +42,8 @@ const allCouriers = [
     deliveries: 123,
     isAvailable: false,
     isVerified: false,
+    lat: 31.6295,
+    lng: -7.9811,
   },
   {
     id: '4',
@@ -47,6 +54,8 @@ const allCouriers = [
     deliveries: 345,
     isAvailable: true,
     isVerified: true,
+    lat: 35.7595,
+    lng: -5.8340,
   },
   {
     id: '5',
@@ -57,6 +66,8 @@ const allCouriers = [
     deliveries: 89,
     isAvailable: true,
     isVerified: false,
+    lat: 34.0181,
+    lng: -5.0078,
   },
   {
     id: '6',
@@ -67,6 +78,8 @@ const allCouriers = [
     deliveries: 678,
     isAvailable: true,
     isVerified: true,
+    lat: 33.5850,
+    lng: -7.6100,
   },
   {
     id: '7',
@@ -77,6 +90,8 @@ const allCouriers = [
     deliveries: 412,
     isAvailable: true,
     isVerified: true,
+    lat: 33.5650,
+    lng: -7.5700,
   },
   {
     id: '8',
@@ -87,6 +102,8 @@ const allCouriers = [
     deliveries: 156,
     isAvailable: true,
     isVerified: false,
+    lat: 33.5900,
+    lng: -7.6200,
   },
   {
     id: '9',
@@ -97,6 +114,8 @@ const allCouriers = [
     deliveries: 298,
     isAvailable: true,
     isVerified: true,
+    lat: 34.0100,
+    lng: -6.8500,
   },
   {
     id: '10',
@@ -107,27 +126,75 @@ const allCouriers = [
     deliveries: 201,
     isAvailable: true,
     isVerified: true,
+    lat: 31.6400,
+    lng: -7.9900,
   },
 ];
+
+// Calculate distance between two GPS points (Haversine formula)
+function calculateDistance(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371; // Earth's radius in kilometers
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = 
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
 
 const SearchResultsContent = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { t, direction } = useLanguage();
+  
   const city = searchParams.get('city') || '';
+  const userLat = parseFloat(searchParams.get('lat') || '0');
+  const userLng = parseFloat(searchParams.get('lng') || '0');
+  const isNearbyMode = searchParams.get('mode') === 'nearby';
   
   const [vehicleFilter, setVehicleFilter] = useState<string>('all');
   const [availableOnly, setAvailableOnly] = useState(false);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [maxDistance, setMaxDistance] = useState<number>(50); // km
 
-  // Filter couriers by city and other filters
-  const filteredCouriers = allCouriers.filter(courier => {
-    if (city && courier.city !== city) return false;
-    if (vehicleFilter !== 'all' && courier.vehicleType !== vehicleFilter) return false;
-    if (availableOnly && !courier.isAvailable) return false;
-    if (verifiedOnly && !courier.isVerified) return false;
-    return true;
-  });
+  // Calculate distances and filter/sort couriers
+  const couriersWithDistance = useMemo(() => {
+    return allCouriers.map(courier => ({
+      ...courier,
+      distance: isNearbyMode ? calculateDistance(userLat, userLng, courier.lat, courier.lng) : null
+    }));
+  }, [userLat, userLng, isNearbyMode]);
+
+  // Filter couriers
+  const filteredCouriers = useMemo(() => {
+    let result = couriersWithDistance.filter(courier => {
+      // City filter (only if not in nearby mode)
+      if (!isNearbyMode && city && courier.city !== city) return false;
+      
+      // Distance filter (only in nearby mode)
+      if (isNearbyMode && courier.distance !== null && courier.distance > maxDistance) return false;
+      
+      // Vehicle filter
+      if (vehicleFilter !== 'all' && courier.vehicleType !== vehicleFilter) return false;
+      
+      // Availability filter
+      if (availableOnly && !courier.isAvailable) return false;
+      
+      // Verified filter
+      if (verifiedOnly && !courier.isVerified) return false;
+      
+      return true;
+    });
+
+    // Sort by distance in nearby mode
+    if (isNearbyMode) {
+      result.sort((a, b) => (a.distance || 0) - (b.distance || 0));
+    }
+
+    return result;
+  }, [couriersWithDistance, city, isNearbyMode, maxDistance, vehicleFilter, availableOnly, verifiedOnly]);
 
   const availableCouriers = filteredCouriers.filter(c => c.isAvailable);
 
@@ -153,10 +220,17 @@ const SearchResultsContent = () => {
               <div>
                 <div className="flex items-center gap-3 mb-2">
                   <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <MapPin className="w-5 h-5 text-primary" />
+                    {isNearbyMode ? (
+                      <Navigation className="w-5 h-5 text-primary" />
+                    ) : (
+                      <MapPin className="w-5 h-5 text-primary" />
+                    )}
                   </div>
                   <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
-                    {direction === 'rtl' ? 'الموصلون في' : 'Livreurs à'} {t(`cities.${city}`)}
+                    {isNearbyMode 
+                      ? (direction === 'rtl' ? 'الموصلون القريبون منك' : 'Livreurs près de vous')
+                      : `${direction === 'rtl' ? 'الموصلون في' : 'Livreurs à'} ${t(`cities.${city}`)}`
+                    }
                   </h1>
                 </div>
                 <p className="text-muted-foreground">
@@ -182,6 +256,24 @@ const SearchResultsContent = () => {
                 <SlidersHorizontal className="w-4 h-4" />
                 <span>{direction === 'rtl' ? 'فلترة:' : 'Filtrer:'}</span>
               </div>
+
+              {/* Distance Filter (only in nearby mode) */}
+              {isNearbyMode && (
+                <>
+                  <select
+                    value={maxDistance}
+                    onChange={(e) => setMaxDistance(Number(e.target.value))}
+                    className="px-3 py-1.5 rounded-lg bg-secondary text-sm font-medium border-0 focus:ring-2 focus:ring-primary"
+                  >
+                    <option value={5}>{direction === 'rtl' ? '5 كم' : '5 km'}</option>
+                    <option value={10}>{direction === 'rtl' ? '10 كم' : '10 km'}</option>
+                    <option value={25}>{direction === 'rtl' ? '25 كم' : '25 km'}</option>
+                    <option value={50}>{direction === 'rtl' ? '50 كم' : '50 km'}</option>
+                    <option value={100}>{direction === 'rtl' ? '100 كم' : '100 km'}</option>
+                  </select>
+                  <div className="w-px h-6 bg-border hidden sm:block" />
+                </>
+              )}
 
               {/* Vehicle Type Filter */}
               <div className="flex items-center gap-2">
@@ -262,7 +354,19 @@ const SearchResultsContent = () => {
           {filteredCouriers.length > 0 ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredCouriers.map((courier) => (
-                <CourierCard key={courier.id} {...courier} />
+                <div key={courier.id} className="relative">
+                  <CourierCard {...courier} />
+                  {/* Distance Badge */}
+                  {isNearbyMode && courier.distance !== null && (
+                    <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-accent text-accent-foreground text-xs font-semibold flex items-center gap-1.5 shadow-md">
+                      <Navigation className="w-3 h-3" />
+                      {courier.distance < 1 
+                        ? `${Math.round(courier.distance * 1000)} m`
+                        : `${courier.distance.toFixed(1)} km`
+                      }
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
           ) : (
@@ -274,14 +378,20 @@ const SearchResultsContent = () => {
                 {direction === 'rtl' ? 'لم يتم العثور على موصلين' : 'Aucun livreur trouvé'}
               </h3>
               <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                {direction === 'rtl' 
-                  ? 'جرب تعديل الفلاتر أو البحث في مدينة أخرى'
-                  : 'Essayez de modifier vos filtres ou de rechercher dans une autre ville'}
+                {isNearbyMode 
+                  ? (direction === 'rtl' 
+                      ? 'جرب زيادة نطاق البحث أو تعديل الفلاتر'
+                      : 'Essayez d\'augmenter le rayon de recherche ou de modifier vos filtres')
+                  : (direction === 'rtl' 
+                      ? 'جرب تعديل الفلاتر أو البحث في مدينة أخرى'
+                      : 'Essayez de modifier vos filtres ou de rechercher dans une autre ville')
+                }
               </p>
               <Button onClick={() => {
                 setVehicleFilter('all');
                 setAvailableOnly(false);
                 setVerifiedOnly(false);
+                setMaxDistance(100);
               }}>
                 {direction === 'rtl' ? 'إعادة تعيين الفلاتر' : 'Réinitialiser les filtres'}
               </Button>
