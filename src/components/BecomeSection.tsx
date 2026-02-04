@@ -1,6 +1,7 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { MapPin, Clock, Wallet, ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 const benefits = [
   { icon: MapPin, key: 'become.benefit1' },
@@ -10,6 +11,7 @@ const benefits = [
 
 const BecomeSection = () => {
   const { t, direction } = useLanguage();
+  const navigate = useNavigate();
 
   return (
     <section id="become" className="py-20 relative overflow-hidden">
@@ -48,6 +50,7 @@ const BecomeSection = () => {
               size="lg"
               variant="secondary"
               className="group text-base font-semibold px-8"
+              onClick={() => navigate('/courier/register')}
             >
               {t('become.cta')}
               <ArrowRight className={`w-5 h-5 ${direction === 'rtl' ? 'mr-2 rotate-180' : 'ml-2'} group-hover:translate-x-1 transition-transform`} />
