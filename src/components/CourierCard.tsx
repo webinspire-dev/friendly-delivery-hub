@@ -1,8 +1,10 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { MapPin, Star, CheckCircle, Bike, Car } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 interface CourierCardProps {
+  id?: string;
   name: string;
   city: string;
   vehicleType: 'moto' | 'velo' | 'voiture';
@@ -20,6 +22,7 @@ const vehicleIcons = {
 };
 
 const CourierCard = ({
+  id,
   name,
   city,
   vehicleType,
@@ -30,10 +33,26 @@ const CourierCard = ({
   avatar,
 }: CourierCardProps) => {
   const { t } = useLanguage();
+  const navigate = useNavigate();
   const VehicleIcon = vehicleIcons[vehicleType];
 
+  const handleViewProfile = () => {
+    if (id) {
+      navigate(`/courier/${id}`);
+    }
+  };
+
+  const handleCardClick = () => {
+    if (id) {
+      navigate(`/courier/${id}`);
+    }
+  };
+
   return (
-    <div className="group relative bg-card rounded-2xl border border-border p-6 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+    <div 
+      className="group relative bg-card rounded-2xl border border-border p-6 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 cursor-pointer"
+      onClick={handleCardClick}
+    >
       {/* Availability Badge */}
       <div className={`absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-medium ${
         isAvailable
@@ -97,9 +116,12 @@ const CourierCard = ({
         <Button
           variant="secondary"
           className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
-          disabled={!isAvailable}
+          onClick={(e) => {
+            e.stopPropagation();
+            handleViewProfile();
+          }}
         >
-          {t('courier.contact')}
+          {t('courier.viewProfile')}
         </Button>
       </div>
     </div>
