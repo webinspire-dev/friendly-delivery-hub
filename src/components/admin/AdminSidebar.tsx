@@ -1,7 +1,7 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, BarChart3, Settings, 
-  LogOut, Shield, Home
+  LogOut, Shield, Home, Ban
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -12,10 +12,11 @@ interface AdminSidebarProps {
 }
 
 const menuItems = [
-  { icon: LayoutDashboard, label: 'Tableau de bord', path: '/admin/dashboard', tab: 'dashboard' },
-  { icon: Users, label: 'Livreurs', path: '/admin/dashboard', tab: 'couriers' },
-  { icon: BarChart3, label: 'Statistiques', path: '/admin/dashboard', tab: 'analytics' },
-  { icon: Settings, label: 'Paramètres', path: '/admin/dashboard', tab: 'settings' },
+  { icon: LayoutDashboard, label: 'Tableau de bord', tab: 'dashboard' },
+  { icon: Users, label: 'Livreurs', tab: 'couriers' },
+  { icon: Ban, label: 'Liste noire', tab: 'blacklist' },
+  { icon: BarChart3, label: 'Statistiques', tab: 'analytics' },
+  { icon: Settings, label: 'Paramètres', tab: 'settings' },
 ];
 
 interface AdminSidebarComponentProps extends AdminSidebarProps {
