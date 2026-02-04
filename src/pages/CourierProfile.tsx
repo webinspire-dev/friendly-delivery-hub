@@ -1,154 +1,102 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { 
   MapPin, Star, CheckCircle, Bike, Car, ArrowLeft, Phone, 
   MessageCircle, Clock, Calendar, Shield, Award, Navigation,
-  Package, TrendingUp, ThumbsUp
+  Package, TrendingUp, ThumbsUp, Loader2
 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 
-// Mock courier data
-const allCouriers = [
-  {
-    id: '1',
-    name: 'Ahmed Benali',
-    city: 'casablanca',
-    vehicleType: 'moto' as const,
-    rating: 4.8,
-    deliveries: 234,
-    isAvailable: true,
-    isVerified: true,
-    phone: '+212 6 12 34 56 78',
-    whatsapp: '+212612345678',
-    joinedDate: '2023-03-15',
-    bio: 'Livreur professionnel avec 3 ans d\'expérience. Je connais très bien Casablanca et ses environs. Ponctuel et fiable.',
-    zones: ['Maarif', 'Anfa', 'Ain Diab', 'Gauthier'],
-    responseTime: '5 min',
-    completionRate: 98,
-    lat: 33.5731,
-    lng: -7.5898,
-  },
-  {
-    id: '2',
-    name: 'Fatima Zahra',
-    city: 'rabat',
-    vehicleType: 'voiture' as const,
-    rating: 4.9,
-    deliveries: 567,
-    isAvailable: true,
-    isVerified: true,
-    phone: '+212 6 23 45 67 89',
-    whatsapp: '+212623456789',
-    joinedDate: '2022-08-10',
-    bio: 'Livreuse expérimentée avec véhicule spacieux. Idéal pour les gros colis et les livraisons multiples.',
-    zones: ['Agdal', 'Hassan', 'Souissi', 'Hay Riad'],
-    responseTime: '3 min',
-    completionRate: 99,
-    lat: 34.0209,
-    lng: -6.8416,
-  },
-  {
-    id: '3',
-    name: 'Youssef Alami',
-    city: 'marrakech',
-    vehicleType: 'velo' as const,
-    rating: 4.6,
-    deliveries: 123,
-    isAvailable: false,
-    isVerified: false,
-    phone: '+212 6 34 56 78 90',
-    whatsapp: '+212634567890',
-    joinedDate: '2024-01-20',
-    bio: 'Livreur écologique à vélo. Parfait pour les petits colis en médina et centre-ville.',
-    zones: ['Médina', 'Guéliz', 'Hivernage'],
-    responseTime: '10 min',
-    completionRate: 95,
-    lat: 31.6295,
-    lng: -7.9811,
-  },
-  {
-    id: '4',
-    name: 'Karim Idrissi',
-    city: 'tanger',
-    vehicleType: 'moto' as const,
-    rating: 4.7,
-    deliveries: 345,
-    isAvailable: true,
-    isVerified: true,
-    phone: '+212 6 45 67 89 01',
-    whatsapp: '+212645678901',
-    joinedDate: '2023-06-05',
-    bio: 'Livreur rapide et efficace. Spécialisé dans les livraisons express à Tanger.',
-    zones: ['Centre-ville', 'Malabata', 'Iberia', 'Californie'],
-    responseTime: '4 min',
-    completionRate: 97,
-    lat: 35.7595,
-    lng: -5.8340,
-  },
-  {
-    id: '5',
-    name: 'Salma Bennani',
-    city: 'fes',
-    vehicleType: 'voiture' as const,
-    rating: 4.5,
-    deliveries: 89,
-    isAvailable: true,
-    isVerified: false,
-    phone: '+212 6 56 78 90 12',
-    whatsapp: '+212656789012',
-    joinedDate: '2024-02-01',
-    bio: 'Nouvelle sur la plateforme mais très motivée. Je propose des tarifs compétitifs.',
-    zones: ['Ville Nouvelle', 'Route Immouzer', 'Saiss'],
-    responseTime: '8 min',
-    completionRate: 94,
-    lat: 34.0181,
-    lng: -5.0078,
-  },
-  {
-    id: '6',
-    name: 'Omar Tazi',
-    city: 'casablanca',
-    vehicleType: 'moto' as const,
-    rating: 4.9,
-    deliveries: 678,
-    isAvailable: true,
-    isVerified: true,
-    phone: '+212 6 67 89 01 23',
-    whatsapp: '+212667890123',
-    joinedDate: '2022-01-10',
-    bio: 'Top livreur de Casablanca ! Plus de 600 livraisons avec 99% de satisfaction client.',
-    zones: ['Toute la ville', 'Mohammedia', 'Bouskoura'],
-    responseTime: '2 min',
-    completionRate: 99,
-    lat: 33.5850,
-    lng: -7.6100,
-  },
-];
+interface CourierProfile {
+  id: string;
+  user_id: string;
+  full_name: string;
+  phone: string;
+  city: string | null;
+  vehicle_type: string | null;
+  bio: string | null;
+  avatar_url: string | null;
+  is_available: boolean;
+  is_verified: boolean;
+  total_deliveries: number;
+  rating: number;
+  latitude: number | null;
+  longitude: number | null;
+  created_at: string;
+}
 
-const vehicleIcons = {
+const vehicleIcons: Record<string, typeof Bike> = {
   moto: Bike,
   velo: Bike,
   voiture: Car,
 };
 
-const vehicleLabels = {
+const vehicleLabels: Record<string, { fr: string; ar: string }> = {
   moto: { fr: 'Moto', ar: 'دراجة نارية' },
   velo: { fr: 'Vélo', ar: 'دراجة هوائية' },
   voiture: { fr: 'Voiture', ar: 'سيارة' },
 };
 
-const CourierProfileContent = () => {
+const CourierProfile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t, direction, language } = useLanguage();
+  
+  const [courier, setCourier] = useState<CourierProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const courier = allCouriers.find(c => c.id === id);
+  useEffect(() => {
+    if (id) {
+      fetchCourier();
+    }
+  }, [id]);
+
+  const fetchCourier = async () => {
+    setIsLoading(true);
+    
+    try {
+      const { data, error } = await supabase
+        .from('courier_profiles')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Error fetching courier:', error);
+        return;
+      }
+
+      if (data) {
+        setCourier({
+          ...data,
+          is_available: data.is_available ?? false,
+          is_verified: data.is_verified ?? false,
+          total_deliveries: data.total_deliveries ?? 0,
+          rating: data.rating ?? 5.0,
+        });
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center" dir={direction}>
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   if (!courier) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center" dir={direction}>
         <div className="text-center">
           <h1 className="text-2xl font-bold text-foreground mb-4">
             {direction === 'rtl' ? 'الموصل غير موجود' : 'Livreur non trouvé'}
@@ -161,28 +109,34 @@ const CourierProfileContent = () => {
     );
   }
 
-  const VehicleIcon = vehicleIcons[courier.vehicleType];
-  const joinedDate = new Date(courier.joinedDate);
+  const VehicleIcon = vehicleIcons[courier.vehicle_type || 'moto'] || Bike;
+  const joinedDate = new Date(courier.created_at);
   const memberSince = joinedDate.toLocaleDateString(language === 'ar' ? 'ar-MA' : 'fr-FR', { 
     year: 'numeric', 
     month: 'long' 
   });
 
+  // Format phone for WhatsApp (remove spaces and special chars)
+  const whatsappNumber = courier.phone.replace(/[\s\-\(\)]/g, '').replace(/^0/, '+212');
+
   const handleWhatsApp = () => {
     const message = encodeURIComponent(
       language === 'ar' 
-        ? `مرحباً ${courier.name}، أريد طلب خدمة توصيل.`
-        : `Bonjour ${courier.name}, je souhaite demander une livraison.`
+        ? `مرحباً ${courier.full_name}، أريد طلب خدمة توصيل.`
+        : `Bonjour ${courier.full_name}, je souhaite demander une livraison.`
     );
-    window.open(`https://wa.me/${courier.whatsapp}?text=${message}`, '_blank');
+    window.open(`https://wa.me/${whatsappNumber}?text=${message}`, '_blank');
   };
 
   const handleCall = () => {
     window.open(`tel:${courier.phone}`, '_self');
   };
 
+  // Mock data for zones (will be from DB later)
+  const zones = courier.city ? [t(`cities.${courier.city}`)] : [];
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" dir={direction}>
       <Header />
       
       <main className="pt-20 pb-16">
@@ -203,9 +157,13 @@ const CourierProfileContent = () => {
               {/* Avatar */}
               <div className="relative">
                 <div className="w-32 h-32 rounded-2xl bg-secondary flex items-center justify-center overflow-hidden shadow-lg">
-                  <span className="text-5xl font-bold text-primary">{courier.name.charAt(0)}</span>
+                  {courier.avatar_url ? (
+                    <img src={courier.avatar_url} alt={courier.full_name} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-5xl font-bold text-primary">{courier.full_name.charAt(0)}</span>
+                  )}
                 </div>
-                {courier.isVerified && (
+                {courier.is_verified && (
                   <div className="absolute -bottom-2 -right-2 w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-md">
                     <CheckCircle className="w-6 h-6 text-primary-foreground" />
                   </div>
@@ -215,19 +173,19 @@ const CourierProfileContent = () => {
               {/* Info */}
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-3 mb-2">
-                  <h1 className="text-3xl font-bold text-foreground">{courier.name}</h1>
-                  {courier.isVerified && (
+                  <h1 className="text-3xl font-bold text-foreground">{courier.full_name}</h1>
+                  {courier.is_verified && (
                     <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium flex items-center gap-1">
                       <Shield className="w-4 h-4" />
                       {direction === 'rtl' ? 'موثق' : 'Vérifié'}
                     </span>
                   )}
                   <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                    courier.isAvailable 
+                    courier.is_available 
                       ? 'bg-green-500/10 text-green-600' 
                       : 'bg-muted text-muted-foreground'
                   }`}>
-                    {courier.isAvailable 
+                    {courier.is_available 
                       ? (direction === 'rtl' ? 'متاح الآن' : 'Disponible') 
                       : (direction === 'rtl' ? 'غير متاح' : 'Indisponible')
                     }
@@ -235,13 +193,15 @@ const CourierProfileContent = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 text-muted-foreground mb-4">
-                  <span className="flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4" />
-                    {t(`cities.${courier.city}`)}
-                  </span>
+                  {courier.city && (
+                    <span className="flex items-center gap-1.5">
+                      <MapPin className="w-4 h-4" />
+                      {t(`cities.${courier.city}`)}
+                    </span>
+                  )}
                   <span className="flex items-center gap-1.5">
                     <VehicleIcon className="w-4 h-4" />
-                    {vehicleLabels[courier.vehicleType][language === 'ar' ? 'ar' : 'fr']}
+                    {vehicleLabels[courier.vehicle_type || 'moto']?.[language === 'ar' ? 'ar' : 'fr'] || courier.vehicle_type}
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Calendar className="w-4 h-4" />
@@ -258,10 +218,7 @@ const CourierProfileContent = () => {
                     </div>
                   </div>
                   <div className="text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground">{courier.deliveries}</span> {direction === 'rtl' ? 'توصيل' : 'livraisons'}
-                  </div>
-                  <div className="text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground">{courier.completionRate}%</span> {direction === 'rtl' ? 'معدل إتمام' : 'taux de complétion'}
+                    <span className="font-semibold text-foreground">{courier.total_deliveries}</span> {direction === 'rtl' ? 'توصيل' : 'livraisons'}
                   </div>
                 </div>
               </div>
@@ -272,7 +229,7 @@ const CourierProfileContent = () => {
                   size="lg" 
                   className="gap-2"
                   onClick={handleWhatsApp}
-                  disabled={!courier.isAvailable}
+                  disabled={!courier.is_available}
                 >
                   <MessageCircle className="w-5 h-5" />
                   WhatsApp
@@ -282,7 +239,7 @@ const CourierProfileContent = () => {
                   variant="secondary" 
                   className="gap-2"
                   onClick={handleCall}
-                  disabled={!courier.isAvailable}
+                  disabled={!courier.is_available}
                 >
                   <Phone className="w-5 h-5" />
                   {direction === 'rtl' ? 'اتصال' : 'Appeler'}
@@ -303,26 +260,30 @@ const CourierProfileContent = () => {
                   <Award className="w-5 h-5 text-primary" />
                   {direction === 'rtl' ? 'نبذة عني' : 'À propos'}
                 </h2>
-                <p className="text-muted-foreground leading-relaxed">{courier.bio}</p>
+                <p className="text-muted-foreground leading-relaxed">
+                  {courier.bio || (direction === 'rtl' ? 'لا توجد معلومات متاحة' : 'Aucune information disponible')}
+                </p>
               </div>
 
               {/* Zones */}
-              <div className="bg-card rounded-2xl border border-border p-6">
-                <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                  <Navigation className="w-5 h-5 text-primary" />
-                  {direction === 'rtl' ? 'مناطق التوصيل' : 'Zones de livraison'}
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  {courier.zones.map((zone, index) => (
-                    <span 
-                      key={index}
-                      className="px-4 py-2 rounded-xl bg-secondary text-foreground text-sm font-medium"
-                    >
-                      {zone}
-                    </span>
-                  ))}
+              {zones.length > 0 && (
+                <div className="bg-card rounded-2xl border border-border p-6">
+                  <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                    <Navigation className="w-5 h-5 text-primary" />
+                    {direction === 'rtl' ? 'مناطق التوصيل' : 'Zones de livraison'}
+                  </h2>
+                  <div className="flex flex-wrap gap-2">
+                    {zones.map((zone, index) => (
+                      <span 
+                        key={index}
+                        className="px-4 py-2 rounded-xl bg-secondary text-foreground text-sm font-medium"
+                      >
+                        {zone}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Reviews Placeholder */}
               <div className="bg-card rounded-2xl border border-border p-6">
@@ -352,7 +313,7 @@ const CourierProfileContent = () => {
                         {direction === 'rtl' ? 'التوصيلات' : 'Livraisons'}
                       </span>
                     </div>
-                    <span className="font-bold text-foreground">{courier.deliveries}</span>
+                    <span className="font-bold text-foreground">{courier.total_deliveries}</span>
                   </div>
                   <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/50">
                     <div className="flex items-center gap-3">
@@ -367,19 +328,15 @@ const CourierProfileContent = () => {
                     <div className="flex items-center gap-3">
                       <TrendingUp className="w-5 h-5 text-green-500" />
                       <span className="text-muted-foreground">
-                        {direction === 'rtl' ? 'معدل الإتمام' : 'Complétion'}
+                        {direction === 'rtl' ? 'الحالة' : 'Statut'}
                       </span>
                     </div>
-                    <span className="font-bold text-foreground">{courier.completionRate}%</span>
-                  </div>
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/50">
-                    <div className="flex items-center gap-3">
-                      <Clock className="w-5 h-5 text-primary" />
-                      <span className="text-muted-foreground">
-                        {direction === 'rtl' ? 'وقت الرد' : 'Réponse'}
-                      </span>
-                    </div>
-                    <span className="font-bold text-foreground">{courier.responseTime}</span>
+                    <span className={`font-bold ${courier.is_available ? 'text-green-500' : 'text-muted-foreground'}`}>
+                      {courier.is_available 
+                        ? (direction === 'rtl' ? 'متاح' : 'Disponible')
+                        : (direction === 'rtl' ? 'غير متاح' : 'Indisponible')
+                      }
+                    </span>
                   </div>
                 </div>
               </div>
@@ -399,7 +356,7 @@ const CourierProfileContent = () => {
                   variant="secondary" 
                   className="w-full gap-2"
                   onClick={handleWhatsApp}
-                  disabled={!courier.isAvailable}
+                  disabled={!courier.is_available}
                 >
                   <MessageCircle className="w-5 h-5" />
                   {direction === 'rtl' ? 'إرسال رسالة' : 'Envoyer un message'}
@@ -412,14 +369,6 @@ const CourierProfileContent = () => {
 
       <Footer />
     </div>
-  );
-};
-
-const CourierProfile = () => {
-  return (
-    <LanguageProvider>
-      <CourierProfileContent />
-    </LanguageProvider>
   );
 };
 
