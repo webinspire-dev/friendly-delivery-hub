@@ -214,9 +214,6 @@ const AdminDashboard = () => {
     navigate('/admin/login');
   };
 
-  const handleViewProfile = (courierId: string) => {
-    window.open(`/courier/${courierId}`, '_blank');
-  };
 
   // Show loading while checking auth or loading data
   if (!authChecked || authLoading || isLoading) {
@@ -256,7 +253,6 @@ const AdminDashboard = () => {
               couriers={couriers}
               onToggleBlocked={handleToggleBlocked}
               onToggleVerified={handleToggleVerified}
-              onViewProfile={handleViewProfile}
             />
           </div>
         );
