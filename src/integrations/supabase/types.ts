@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      courier_analytics: {
+        Row: {
+          courier_id: string
+          created_at: string
+          event_type: string
+          id: string
+          user_agent: string | null
+          visitor_ip: string | null
+        }
+        Insert: {
+          courier_id: string
+          created_at?: string
+          event_type: string
+          id?: string
+          user_agent?: string | null
+          visitor_ip?: string | null
+        }
+        Update: {
+          courier_id?: string
+          created_at?: string
+          event_type?: string
+          id?: string
+          user_agent?: string | null
+          visitor_ip?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courier_analytics_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "courier_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courier_analytics_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "courier_stats"
+            referencedColumns: ["courier_id"]
+          },
+        ]
+      }
       courier_profiles: {
         Row: {
           avatar_url: string | null
@@ -23,6 +65,7 @@ export type Database = {
           full_name: string
           id: string
           is_available: boolean | null
+          is_blocked: boolean | null
           is_verified: boolean | null
           latitude: number | null
           longitude: number | null
@@ -41,6 +84,7 @@ export type Database = {
           full_name: string
           id?: string
           is_available?: boolean | null
+          is_blocked?: boolean | null
           is_verified?: boolean | null
           latitude?: number | null
           longitude?: number | null
@@ -59,6 +103,7 @@ export type Database = {
           full_name?: string
           id?: string
           is_available?: boolean | null
+          is_blocked?: boolean | null
           is_verified?: boolean | null
           latitude?: number | null
           longitude?: number | null
@@ -71,15 +116,56 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
-      [_ in never]: never
+      courier_stats: {
+        Row: {
+          call_clicks: number | null
+          city: string | null
+          courier_id: string | null
+          created_at: string | null
+          full_name: string | null
+          is_available: boolean | null
+          is_blocked: boolean | null
+          is_verified: boolean | null
+          profile_views: number | null
+          whatsapp_clicks: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -206,6 +292,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const
