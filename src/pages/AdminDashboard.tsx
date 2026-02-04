@@ -2,18 +2,20 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import {
-  Loader2, Shield, Users, Eye, MessageCircle, Phone,
-  LogOut, Ban, CheckCircle, MapPin, TrendingUp
-} from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import AdminSidebar from '@/components/admin/AdminSidebar';
+import AdminStatsCards from '@/components/admin/AdminStatsCards';
+import AdminCouriersTable from '@/components/admin/AdminCouriersTable';
+import AdminAnalyticsChart from '@/components/admin/AdminAnalyticsChart';
+import AdminSettings from '@/components/admin/AdminSettings';
 
 interface CourierStat {
   courier_id: string;
   full_name: string;
+  phone: string;
   city: string | null;
+  vehicle_type: string | null;
   is_available: boolean | null;
   is_blocked: boolean | null;
   is_verified: boolean | null;
@@ -30,8 +32,12 @@ const AdminDashboard = () => {
 
   const [couriers, setCouriers] = useState<CourierStat[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [totalStats, setTotalStats] = useState({
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [stats, setStats] = useState({
     totalCouriers: 0,
+    activeCouriers: 0,
+    blockedCouriers: 0,
+    verifiedCouriers: 0,
     totalViews: 0,
     totalWhatsapp: 0,
     totalCalls: 0,
@@ -50,7 +56,6 @@ const AdminDashboard = () => {
   const fetchCouriers = async () => {
     setIsLoading(true);
     try {
-      // Fetch courier profiles with analytics
       const { data: profiles, error: profilesError } = await supabase
         .from('courier_profiles')
         .select('*')
@@ -58,14 +63,12 @@ const AdminDashboard = () => {
 
       if (profilesError) throw profilesError;
 
-      // Fetch analytics
       const { data: analytics, error: analyticsError } = await supabase
         .from('courier_analytics')
         .select('courier_id, event_type');
 
       if (analyticsError) throw analyticsError;
 
-      // Aggregate analytics per courier
       const analyticsMap: Record<string, { views: number; whatsapp: number; calls: number }> = {};
       
       analytics?.forEach((event) => {
@@ -80,7 +83,9 @@ const AdminDashboard = () => {
       const couriersWithStats: CourierStat[] = (profiles || []).map((p) => ({
         courier_id: p.id,
         full_name: p.full_name,
+        phone: p.phone,
         city: p.city,
+        vehicle_type: p.vehicle_type,
         is_available: p.is_available,
         is_blocked: p.is_blocked,
         is_verified: p.is_verified,
@@ -92,17 +97,28 @@ const AdminDashboard = () => {
 
       setCouriers(couriersWithStats);
 
-      // Calculate totals
-      const totals = couriersWithStats.reduce(
+      // Calculate all stats
+      const calculatedStats = couriersWithStats.reduce(
         (acc, c) => ({
           totalCouriers: acc.totalCouriers + 1,
+          activeCouriers: acc.activeCouriers + (c.is_available && !c.is_blocked ? 1 : 0),
+          blockedCouriers: acc.blockedCouriers + (c.is_blocked ? 1 : 0),
+          verifiedCouriers: acc.verifiedCouriers + (c.is_verified ? 1 : 0),
           totalViews: acc.totalViews + c.profile_views,
           totalWhatsapp: acc.totalWhatsapp + c.whatsapp_clicks,
           totalCalls: acc.totalCalls + c.call_clicks,
         }),
-        { totalCouriers: 0, totalViews: 0, totalWhatsapp: 0, totalCalls: 0 }
+        { 
+          totalCouriers: 0, 
+          activeCouriers: 0, 
+          blockedCouriers: 0, 
+          verifiedCouriers: 0,
+          totalViews: 0, 
+          totalWhatsapp: 0, 
+          totalCalls: 0 
+        }
       );
-      setTotalStats(totals);
+      setStats(calculatedStats);
     } catch (error) {
       console.error('Error fetching couriers:', error);
       toast({
@@ -129,6 +145,13 @@ const AdminDashboard = () => {
           c.courier_id === courierId ? { ...c, is_blocked: !currentBlocked } : c
         )
       );
+
+      // Update stats
+      setStats(s => ({
+        ...s,
+        blockedCouriers: currentBlocked ? s.blockedCouriers - 1 : s.blockedCouriers + 1,
+        activeCouriers: currentBlocked ? s.activeCouriers + 1 : s.activeCouriers - 1,
+      }));
 
       toast({
         title: currentBlocked ? "Livreur débloqué" : "Livreur bloqué",
@@ -161,6 +184,11 @@ const AdminDashboard = () => {
         )
       );
 
+      setStats(s => ({
+        ...s,
+        verifiedCouriers: currentVerified ? s.verifiedCouriers - 1 : s.verifiedCouriers + 1,
+      }));
+
       toast({
         title: currentVerified ? "Vérification retirée" : "Livreur vérifié",
       });
@@ -179,6 +207,10 @@ const AdminDashboard = () => {
     navigate('/admin/login');
   };
 
+  const handleViewProfile = (courierId: string) => {
+    window.open(`/courier/${courierId}`, '_blank');
+  };
+
   if (authLoading || isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -187,153 +219,81 @@ const AdminDashboard = () => {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="bg-card border-b border-border sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Shield className="w-5 h-5 text-primary" />
-            </div>
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'dashboard':
+        return (
+          <div className="space-y-6">
             <div>
-              <h1 className="font-bold text-foreground">Administration</h1>
-              <p className="text-sm text-muted-foreground">{user?.email}</p>
+              <h1 className="text-2xl font-bold text-foreground">Tableau de bord</h1>
+              <p className="text-muted-foreground">Vue d'ensemble de votre plateforme</p>
             </div>
+            <AdminStatsCards {...stats} />
+            <AdminAnalyticsChart 
+              couriers={couriers}
+              totalViews={stats.totalViews}
+              totalWhatsapp={stats.totalWhatsapp}
+              totalCalls={stats.totalCalls}
+            />
           </div>
-          <Button variant="outline" onClick={handleLogout} className="gap-2">
-            <LogOut className="w-4 h-4" />
-            Déconnexion
-          </Button>
-        </div>
-      </header>
+        );
+      case 'couriers':
+        return (
+          <div className="space-y-6">
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">Gestion des livreurs</h1>
+              <p className="text-muted-foreground">Gérez et modérez les livreurs de la plateforme</p>
+            </div>
+            <AdminCouriersTable
+              couriers={couriers}
+              onToggleBlocked={handleToggleBlocked}
+              onToggleVerified={handleToggleVerified}
+              onViewProfile={handleViewProfile}
+            />
+          </div>
+        );
+      case 'analytics':
+        return (
+          <div className="space-y-6">
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">Statistiques détaillées</h1>
+              <p className="text-muted-foreground">Analysez les performances de votre plateforme</p>
+            </div>
+            <AdminStatsCards {...stats} />
+            <AdminAnalyticsChart 
+              couriers={couriers}
+              totalViews={stats.totalViews}
+              totalWhatsapp={stats.totalWhatsapp}
+              totalCalls={stats.totalCalls}
+            />
+          </div>
+        );
+      case 'settings':
+        return (
+          <div className="space-y-6">
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">Paramètres</h1>
+              <p className="text-muted-foreground">Configurez votre plateforme</p>
+            </div>
+            <AdminSettings />
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
 
-      <main className="container mx-auto px-4 py-8">
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <div className="bg-card rounded-2xl border border-border p-6">
-            <div className="flex items-center gap-3 mb-2">
-              <Users className="w-5 h-5 text-primary" />
-              <span className="text-sm text-muted-foreground">Livreurs</span>
-            </div>
-            <p className="text-3xl font-bold text-foreground">{totalStats.totalCouriers}</p>
-          </div>
-          <div className="bg-card rounded-2xl border border-border p-6">
-            <div className="flex items-center gap-3 mb-2">
-              <Eye className="w-5 h-5 text-blue-500" />
-              <span className="text-sm text-muted-foreground">Vues profil</span>
-            </div>
-            <p className="text-3xl font-bold text-foreground">{totalStats.totalViews}</p>
-          </div>
-          <div className="bg-card rounded-2xl border border-border p-6">
-            <div className="flex items-center gap-3 mb-2">
-              <MessageCircle className="w-5 h-5 text-green-500" />
-              <span className="text-sm text-muted-foreground">WhatsApp</span>
-            </div>
-            <p className="text-3xl font-bold text-foreground">{totalStats.totalWhatsapp}</p>
-          </div>
-          <div className="bg-card rounded-2xl border border-border p-6">
-            <div className="flex items-center gap-3 mb-2">
-              <Phone className="w-5 h-5 text-orange-500" />
-              <span className="text-sm text-muted-foreground">Appels</span>
-            </div>
-            <p className="text-3xl font-bold text-foreground">{totalStats.totalCalls}</p>
-          </div>
-        </div>
-
-        {/* Couriers Table */}
-        <div className="bg-card rounded-2xl border border-border overflow-hidden">
-          <div className="p-6 border-b border-border">
-            <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-primary" />
-              Gestion des livreurs
-            </h2>
-          </div>
-          
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-secondary/50">
-                <tr>
-                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Livreur</th>
-                  <th className="text-left px-6 py-4 text-sm font-medium text-muted-foreground">Ville</th>
-                  <th className="text-center px-6 py-4 text-sm font-medium text-muted-foreground">
-                    <Eye className="w-4 h-4 inline mr-1" /> Vues
-                  </th>
-                  <th className="text-center px-6 py-4 text-sm font-medium text-muted-foreground">
-                    <MessageCircle className="w-4 h-4 inline mr-1" /> WhatsApp
-                  </th>
-                  <th className="text-center px-6 py-4 text-sm font-medium text-muted-foreground">
-                    <Phone className="w-4 h-4 inline mr-1" /> Appels
-                  </th>
-                  <th className="text-center px-6 py-4 text-sm font-medium text-muted-foreground">Vérifié</th>
-                  <th className="text-center px-6 py-4 text-sm font-medium text-muted-foreground">Bloqué</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {couriers.map((courier) => (
-                  <tr key={courier.courier_id} className="hover:bg-secondary/30 transition-colors">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                          <span className="font-semibold text-primary">
-                            {courier.full_name.charAt(0)}
-                          </span>
-                        </div>
-                        <div>
-                          <p className="font-medium text-foreground">{courier.full_name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {new Date(courier.created_at).toLocaleDateString('fr-FR')}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="flex items-center gap-1 text-muted-foreground">
-                        <MapPin className="w-4 h-4" />
-                        {courier.city || '-'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 text-sm font-medium">
-                        {courier.profile_views}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-green-500/10 text-green-600 text-sm font-medium">
-                        {courier.whatsapp_clicks}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-orange-500/10 text-orange-600 text-sm font-medium">
-                        {courier.call_clicks}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <Switch
-                        checked={courier.is_verified ?? false}
-                        onCheckedChange={() => handleToggleVerified(courier.courier_id, courier.is_verified)}
-                      />
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <Switch
-                        checked={courier.is_blocked ?? false}
-                        onCheckedChange={() => handleToggleBlocked(courier.courier_id, courier.is_blocked)}
-                        className="data-[state=checked]:bg-destructive"
-                      />
-                    </td>
-                  </tr>
-                ))}
-                {couriers.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-12 text-center text-muted-foreground">
-                      Aucun livreur enregistré
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+  return (
+    <div className="min-h-screen bg-background flex">
+      <AdminSidebar 
+        onLogout={handleLogout} 
+        userEmail={user?.email}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+      />
+      
+      <main className="flex-1 p-8 overflow-auto">
+        {renderContent()}
       </main>
     </div>
   );
