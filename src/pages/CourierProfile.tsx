@@ -11,6 +11,7 @@ import {
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAnalytics } from '@/hooks/useAnalytics';
+import DisclaimerDialog from '@/components/DisclaimerDialog';
 
 interface CourierProfile {
   id: string;
@@ -51,6 +52,8 @@ const CourierProfile = () => {
   
   const [courier, setCourier] = useState<CourierProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [disclaimerOpen, setDisclaimerOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<'whatsapp' | 'call' | null>(null);
 
   useEffect(() => {
     if (id) {
@@ -128,19 +131,30 @@ const CourierProfile = () => {
   // Format phone for WhatsApp (remove spaces and special chars)
   const whatsappNumber = courier.phone.replace(/[\s\-\(\)]/g, '').replace(/^0/, '+212');
 
-  const handleWhatsApp = () => {
-    trackWhatsAppClick(courier.id);
-    const message = encodeURIComponent(
-      language === 'ar' 
-        ? `مرحباً ${courier.full_name}، أريد طلب خدمة توصيل.`
-        : `Bonjour ${courier.full_name}, je souhaite demander une livraison.`
-    );
-    window.open(`https://wa.me/${whatsappNumber}?text=${message}`, '_blank');
+  const handleWhatsAppClick = () => {
+    setPendingAction('whatsapp');
+    setDisclaimerOpen(true);
   };
 
-  const handleCall = () => {
-    trackCallClick(courier.id);
-    window.open(`tel:${courier.phone}`, '_self');
+  const handleCallClick = () => {
+    setPendingAction('call');
+    setDisclaimerOpen(true);
+  };
+
+  const handleConfirmContact = () => {
+    if (pendingAction === 'whatsapp') {
+      trackWhatsAppClick(courier.id);
+      const message = encodeURIComponent(
+        language === 'ar' 
+          ? `مرحباً ${courier.full_name}، أريد طلب خدمة توصيل.`
+          : `Bonjour ${courier.full_name}, je souhaite demander une livraison.`
+      );
+      window.open(`https://wa.me/${whatsappNumber}?text=${message}`, '_blank');
+    } else if (pendingAction === 'call') {
+      trackCallClick(courier.id);
+      window.open(`tel:${courier.phone}`, '_self');
+    }
+    setPendingAction(null);
   };
 
   // Mock data for zones (will be from DB later)
@@ -243,7 +257,7 @@ const CourierProfile = () => {
                 <Button 
                   size="lg" 
                   className="gap-2"
-                  onClick={handleWhatsApp}
+                  onClick={handleWhatsAppClick}
                   disabled={!courier.is_available}
                 >
                   <MessageCircle className="w-5 h-5" />
@@ -253,7 +267,7 @@ const CourierProfile = () => {
                   size="lg" 
                   variant="secondary" 
                   className="gap-2"
-                  onClick={handleCall}
+                  onClick={handleCallClick}
                   disabled={!courier.is_available}
                 >
                   <Phone className="w-5 h-5" />
@@ -370,7 +384,7 @@ const CourierProfile = () => {
                 <Button 
                   variant="secondary" 
                   className="w-full gap-2"
-                  onClick={handleWhatsApp}
+                  onClick={handleWhatsAppClick}
                   disabled={!courier.is_available}
                 >
                   <MessageCircle className="w-5 h-5" />
@@ -381,6 +395,13 @@ const CourierProfile = () => {
           </div>
         </div>
       </main>
+
+      <DisclaimerDialog
+        open={disclaimerOpen}
+        onOpenChange={setDisclaimerOpen}
+        onConfirm={handleConfirmContact}
+        contactType={pendingAction || 'whatsapp'}
+      />
 
       <Footer />
     </div>
