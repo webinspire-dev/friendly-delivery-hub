@@ -10,21 +10,36 @@ import { Loader2, Shield, Lock, Mail } from 'lucide-react';
 const AdminLogin = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { isAdmin, isLoading, signIn, user } = useAdminAuth();
+  const { isAdmin, isLoading, authChecked, signIn, user } = useAdminAuth();
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loginAttempted, setLoginAttempted] = useState(false);
 
   useEffect(() => {
-    if (!isLoading && user && isAdmin) {
+    // Only redirect after auth is fully checked and user is admin
+    if (authChecked && user && isAdmin) {
+      console.log('Admin login: redirecting to dashboard');
       navigate('/admin/dashboard');
     }
-  }, [isLoading, user, isAdmin, navigate]);
+    
+    // Show error if login was attempted but user is not admin
+    if (authChecked && user && !isAdmin && loginAttempted) {
+      toast({
+        title: "Accès refusé",
+        description: "Vous n'avez pas les droits administrateur",
+        variant: "destructive",
+      });
+      setIsSubmitting(false);
+      setLoginAttempted(false);
+    }
+  }, [authChecked, user, isAdmin, navigate, loginAttempted, toast]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setLoginAttempted(true);
 
     const { error } = await signIn(email, password);
 
@@ -35,16 +50,15 @@ const AdminLogin = () => {
         variant: "destructive",
       });
       setIsSubmitting(false);
+      setLoginAttempted(false);
       return;
     }
-
-    // Wait a bit for the auth state to update and check admin role
-    setTimeout(() => {
-      setIsSubmitting(false);
-    }, 1000);
+    
+    // The useEffect will handle redirect once auth state updates
   };
 
-  if (isLoading) {
+  // Show loading only during initial auth check
+  if (isLoading && !authChecked) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
