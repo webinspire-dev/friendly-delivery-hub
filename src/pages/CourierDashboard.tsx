@@ -18,10 +18,12 @@ import {
   Loader2,
   Save,
   CheckCircle,
-  Navigation
+  Navigation,
+  Ban
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import BlacklistManager from '@/components/courier/BlacklistManager';
 import type { User as SupabaseUser, Session } from '@supabase/supabase-js';
 
 interface CourierProfile {
@@ -555,6 +557,13 @@ const CourierDashboard = () => {
             </CardContent>
           </Card>
         </div>
+
+        {/* Blacklist Manager */}
+        {profile && (
+          <div className="mt-6">
+            <BlacklistManager courierId={profile.id} />
+          </div>
+        )}
       </main>
     </div>
   );
