@@ -2,6 +2,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { ChevronDown, MapPin, Bike, Car, Zap } from 'lucide-react';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const cities = [
   { id: 'casablanca', key: 'cities.casablanca' },
@@ -13,8 +14,15 @@ const cities = [
 
 const HeroSection = () => {
   const { t, direction } = useLanguage();
+  const navigate = useNavigate();
   const [selectedCity, setSelectedCity] = useState('');
   const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  const handleSearch = () => {
+    if (selectedCity) {
+      navigate(`/search?city=${selectedCity}`);
+    }
+  };
 
   return (
     <section className="relative min-h-[90vh] flex items-center pt-16 overflow-hidden">
@@ -83,7 +91,12 @@ const HeroSection = () => {
                 )}
               </div>
 
-              <Button size="lg" className="px-8 py-4 h-auto text-base font-semibold">
+              <Button 
+                size="lg" 
+                className="px-8 py-4 h-auto text-base font-semibold"
+                onClick={handleSearch}
+                disabled={!selectedCity}
+              >
                 {t('hero.cta')}
               </Button>
             </div>
