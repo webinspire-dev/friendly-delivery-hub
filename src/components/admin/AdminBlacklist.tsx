@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { 
   Ban, 
   Loader2, 
@@ -10,7 +11,9 @@ import {
   User,
   Calendar,
   AlertTriangle,
-  Users
+  Users,
+  MessageSquare,
+  X
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -22,6 +25,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 interface BlacklistEntryWithCourier {
   id: string;
@@ -48,6 +57,7 @@ const AdminBlacklist = () => {
   const [stats, setStats] = useState<Map<string, BlacklistStat>>(new Map());
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedPhone, setSelectedPhone] = useState<string | null>(null);
 
   useEffect(() => {
     fetchBlacklistData();
@@ -146,6 +156,11 @@ const AdminBlacklist = () => {
     (stats.get(phone)?.report_count || 1) > 1
   ).length;
 
+  // Get all reports for a specific phone number
+  const getReportsForPhone = (phone: string) => {
+    return entries.filter(e => e.phone_number === phone);
+  };
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -236,7 +251,8 @@ const AdminBlacklist = () => {
                     <TableHead>Livreur</TableHead>
                     <TableHead>Raison</TableHead>
                     <TableHead>Date</TableHead>
-                    <TableHead>Signalements globaux</TableHead>
+                    <TableHead>Signalements</TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -263,7 +279,7 @@ const AdminBlacklist = () => {
                         </TableCell>
                         <TableCell>
                           {entry.reason ? (
-                            <span className="text-sm">{entry.reason}</span>
+                            <span className="text-sm line-clamp-1">{entry.reason}</span>
                           ) : (
                             <span className="text-muted-foreground text-sm">-</span>
                           )}
@@ -283,6 +299,17 @@ const AdminBlacklist = () => {
                             {globalReports}
                           </Badge>
                         </TableCell>
+                        <TableCell>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setSelectedPhone(entry.phone_number)}
+                            className="flex items-center gap-1"
+                          >
+                            <MessageSquare className="w-4 h-4" />
+                            Voir détails
+                          </Button>
+                        </TableCell>
                       </TableRow>
                     );
                   })}
@@ -296,6 +323,68 @@ const AdminBlacklist = () => {
           </p>
         </CardContent>
       </Card>
+
+      {/* Details Modal */}
+      <Dialog open={!!selectedPhone} onOpenChange={() => setSelectedPhone(null)}>
+        <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Phone className="w-5 h-5 text-destructive" />
+              Détails du numéro {selectedPhone}
+            </DialogTitle>
+          </DialogHeader>
+          
+          {selectedPhone && (
+            <div className="space-y-4">
+              {/* Summary */}
+              <div className="p-4 rounded-lg bg-secondary/50">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Total signalements</span>
+                  <Badge variant="destructive">
+                    {stats.get(selectedPhone)?.report_count || getReportsForPhone(selectedPhone).length}
+                  </Badge>
+                </div>
+              </div>
+
+              {/* All reports for this phone */}
+              <div className="space-y-3">
+                <h4 className="font-medium text-sm text-muted-foreground">
+                  Commentaires des livreurs
+                </h4>
+                
+                {getReportsForPhone(selectedPhone).map((report) => (
+                  <div 
+                    key={report.id} 
+                    className="p-4 rounded-lg border bg-card space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <User className="w-4 h-4 text-primary" />
+                        <span className="font-medium">{report.courier_name}</span>
+                      </div>
+                      <span className="text-xs text-muted-foreground">
+                        {formatDate(report.created_at)}
+                      </span>
+                    </div>
+                    
+                    <div className="pl-6">
+                      {report.reason ? (
+                        <p className="text-sm text-foreground bg-muted/50 p-2 rounded">
+                          "{report.reason}"
+                        </p>
+                      ) : (
+                        <p className="text-sm text-muted-foreground italic">
+                          Aucun commentaire laissé
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
