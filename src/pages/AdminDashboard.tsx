@@ -28,7 +28,7 @@ interface CourierStat {
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user, isAdmin, isLoading: authLoading, signOut } = useAdminAuth();
+  const { user, isAdmin, isLoading: authLoading, authChecked, signOut } = useAdminAuth();
 
   const [couriers, setCouriers] = useState<CourierStat[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -44,14 +44,21 @@ const AdminDashboard = () => {
   });
 
   useEffect(() => {
-    if (!authLoading) {
-      if (!user || !isAdmin) {
-        navigate('/admin/login');
-        return;
-      }
-      fetchCouriers();
+    // Wait until auth check is complete
+    if (!authChecked) {
+      return;
     }
-  }, [authLoading, user, isAdmin, navigate]);
+
+    // If not logged in or not admin, redirect to login
+    if (!user || !isAdmin) {
+      console.log('Redirecting to login - user:', !!user, 'isAdmin:', isAdmin);
+      navigate('/admin/login');
+      return;
+    }
+
+    // User is admin, fetch data
+    fetchCouriers();
+  }, [authChecked, user, isAdmin, navigate]);
 
   const fetchCouriers = async () => {
     setIsLoading(true);
@@ -211,7 +218,8 @@ const AdminDashboard = () => {
     window.open(`/courier/${courierId}`, '_blank');
   };
 
-  if (authLoading || isLoading) {
+  // Show loading while checking auth or loading data
+  if (!authChecked || authLoading || isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
