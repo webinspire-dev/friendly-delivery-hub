@@ -8,8 +8,9 @@ import {
   MessageCircle, Clock, Calendar, Shield, Award, Navigation,
   Package, TrendingUp, ThumbsUp, Loader2
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { useAnalytics } from '@/hooks/useAnalytics';
 
 interface CourierProfile {
   id: string;
@@ -45,6 +46,8 @@ const CourierProfile = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { t, direction, language } = useLanguage();
+  const { trackProfileView, trackWhatsAppClick, trackCallClick } = useAnalytics();
+  const hasTrackedView = useRef(false);
   
   const [courier, setCourier] = useState<CourierProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -52,8 +55,13 @@ const CourierProfile = () => {
   useEffect(() => {
     if (id) {
       fetchCourier();
+      // Track profile view only once
+      if (!hasTrackedView.current) {
+        trackProfileView(id);
+        hasTrackedView.current = true;
     }
-  }, [id]);
+    }
+  }, [id, trackProfileView]);
 
   const fetchCourier = async () => {
     setIsLoading(true);
@@ -120,6 +128,7 @@ const CourierProfile = () => {
   const whatsappNumber = courier.phone.replace(/[\s\-\(\)]/g, '').replace(/^0/, '+212');
 
   const handleWhatsApp = () => {
+    trackWhatsAppClick(courier.id);
     const message = encodeURIComponent(
       language === 'ar' 
         ? `مرحباً ${courier.full_name}، أريد طلب خدمة توصيل.`
@@ -129,6 +138,7 @@ const CourierProfile = () => {
   };
 
   const handleCall = () => {
+    trackCallClick(courier.id);
     window.open(`tel:${courier.phone}`, '_self');
   };
 
