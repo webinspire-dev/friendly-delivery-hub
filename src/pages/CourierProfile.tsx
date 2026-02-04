@@ -59,9 +59,10 @@ const CourierProfile = () => {
       if (!hasTrackedView.current) {
         trackProfileView(id);
         hasTrackedView.current = true;
+      }
     }
-    }
-  }, [id, trackProfileView]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   const fetchCourier = async () => {
     setIsLoading(true);
