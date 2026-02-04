@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,11 +7,12 @@ import { Badge } from '@/components/ui/badge';
 import { 
   Ban, 
   Plus, 
-  Trash2, 
   Loader2, 
   AlertTriangle,
   Phone,
-  Users
+  Users,
+  Search,
+  Info
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -49,11 +50,11 @@ const BlacklistManager = ({ courierId }: BlacklistManagerProps) => {
   const [stats, setStats] = useState<Map<string, BlacklistStat>>(new Map());
   const [isLoading, setIsLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
   
   const [phoneNumber, setPhoneNumber] = useState('');
   const [reason, setReason] = useState('');
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     fetchBlacklist();
@@ -100,12 +101,29 @@ const BlacklistManager = ({ courierId }: BlacklistManagerProps) => {
     }
   };
 
+  // Check if a number already exists in the blacklist
+  const isNumberInBlacklist = (phone: string): boolean => {
+    return blacklist.some(entry => entry.phone_number === phone.trim());
+  };
+
   const handleAddToBlacklist = async (e: React.FormEvent) => {
     e.preventDefault();
     setPhoneError(null);
 
+    const trimmedPhone = phoneNumber.trim();
+
+    // Check if number already exists
+    if (isNumberInBlacklist(trimmedPhone)) {
+      toast({
+        title: "Numéro déjà bloqué",
+        description: "Ce numéro est déjà dans votre liste noire",
+        variant: "default",
+      });
+      return;
+    }
+
     // Validate phone number
-    const validation = phoneSchema.safeParse(phoneNumber);
+    const validation = phoneSchema.safeParse(trimmedPhone);
     if (!validation.success) {
       setPhoneError(validation.error.errors[0].message);
       return;
@@ -118,7 +136,7 @@ const BlacklistManager = ({ courierId }: BlacklistManagerProps) => {
         .from('courier_blacklist')
         .insert({
           courier_id: courierId,
-          phone_number: phoneNumber.trim(),
+          phone_number: trimmedPhone,
           reason: reason.trim() || null,
         });
 
@@ -127,7 +145,7 @@ const BlacklistManager = ({ courierId }: BlacklistManagerProps) => {
           toast({
             title: "Numéro déjà bloqué",
             description: "Ce numéro est déjà dans votre liste noire",
-            variant: "destructive",
+            variant: "default",
           });
         } else {
           throw error;
@@ -153,34 +171,6 @@ const BlacklistManager = ({ courierId }: BlacklistManagerProps) => {
     }
   };
 
-  const handleRemoveFromBlacklist = async (id: string) => {
-    setDeletingId(id);
-
-    try {
-      const { error } = await supabase
-        .from('courier_blacklist')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
-
-      toast({
-        title: "Numéro retiré",
-        description: "Le numéro a été retiré de votre liste noire",
-      });
-      fetchBlacklist();
-    } catch (error) {
-      console.error('Error removing from blacklist:', error);
-      toast({
-        title: "Erreur",
-        description: "Impossible de retirer le numéro",
-        variant: "destructive",
-      });
-    } finally {
-      setDeletingId(null);
-    }
-  };
-
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('fr-FR', {
       day: '2-digit',
@@ -188,6 +178,23 @@ const BlacklistManager = ({ courierId }: BlacklistManagerProps) => {
       year: 'numeric',
     });
   };
+
+  // Filter blacklist based on search query
+  const filteredBlacklist = useMemo(() => {
+    if (!searchQuery.trim()) return blacklist;
+    const query = searchQuery.trim().toLowerCase();
+    return blacklist.filter(entry => 
+      entry.phone_number.toLowerCase().includes(query) ||
+      (entry.reason && entry.reason.toLowerCase().includes(query))
+    );
+  }, [blacklist, searchQuery]);
+
+  // Check if search query matches a number in the list
+  const searchMatch = useMemo(() => {
+    if (!searchQuery.trim()) return null;
+    const query = searchQuery.trim();
+    return blacklist.find(entry => entry.phone_number === query);
+  }, [blacklist, searchQuery]);
 
   return (
     <Card>
@@ -243,6 +250,35 @@ const BlacklistManager = ({ courierId }: BlacklistManagerProps) => {
           </Button>
         </form>
 
+        {/* Search Field */}
+        <div className="space-y-2">
+          <Label htmlFor="search" className="flex items-center gap-2">
+            <Search className="w-4 h-4" />
+            Rechercher un numéro
+          </Label>
+          <Input
+            id="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Rechercher dans votre liste noire..."
+          />
+          {searchQuery.trim() && (
+            <div className="flex items-center gap-2 text-sm">
+              {searchMatch ? (
+                <Badge variant="destructive" className="flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3" />
+                  Ce numéro est dans votre liste noire
+                </Badge>
+              ) : (
+                <Badge variant="secondary" className="flex items-center gap-1">
+                  <Info className="w-3 h-3" />
+                  Numéro non trouvé dans votre liste
+                </Badge>
+              )}
+            </div>
+          )}
+        </div>
+
         {/* Blacklist */}
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
@@ -256,61 +292,65 @@ const BlacklistManager = ({ courierId }: BlacklistManagerProps) => {
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              {blacklist.length} numéro(s) bloqué(s)
+              {filteredBlacklist.length} numéro(s) {searchQuery.trim() ? 'trouvé(s)' : 'bloqué(s)'}
+              {searchQuery.trim() && filteredBlacklist.length !== blacklist.length && 
+                ` sur ${blacklist.length}`}
             </p>
             
-            {blacklist.map((entry) => {
-              const stat = stats.get(entry.phone_number);
-              const globalReports = stat?.report_count || 1;
-              
-              return (
-                <div
-                  key={entry.id}
-                  className="flex items-center justify-between p-4 rounded-xl border bg-card hover:bg-accent/5 transition-colors"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
-                      <Phone className="w-5 h-5 text-destructive" />
+            {filteredBlacklist.length === 0 && searchQuery.trim() ? (
+              <div className="text-center py-4 text-muted-foreground">
+                <Search className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                <p>Aucun résultat pour "{searchQuery}"</p>
+              </div>
+            ) : (
+              filteredBlacklist.map((entry) => {
+                const stat = stats.get(entry.phone_number);
+                const globalReports = stat?.report_count || 1;
+                
+                return (
+                  <div
+                    key={entry.id}
+                    className="flex items-center justify-between p-4 rounded-xl border bg-card hover:bg-accent/5 transition-colors"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
+                        <Phone className="w-5 h-5 text-destructive" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-foreground">{entry.phone_number}</p>
+                        {entry.reason && (
+                          <p className="text-sm text-muted-foreground">{entry.reason}</p>
+                        )}
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Ajouté le {formatDate(entry.created_at)}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-medium text-foreground">{entry.phone_number}</p>
-                      {entry.reason && (
-                        <p className="text-sm text-muted-foreground">{entry.reason}</p>
-                      )}
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Ajouté le {formatDate(entry.created_at)}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-3">
-                    {globalReports > 1 && (
-                      <Badge variant="destructive" className="flex items-center gap-1">
-                        <Users className="w-3 h-3" />
-                        <AlertTriangle className="w-3 h-3" />
-                        {globalReports} signalements
-                      </Badge>
-                    )}
                     
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleRemoveFromBlacklist(entry.id)}
-                      disabled={deletingId === entry.id}
-                      className="text-muted-foreground hover:text-destructive"
-                    >
-                      {deletingId === entry.id ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Trash2 className="w-4 h-4" />
+                    <div className="flex items-center gap-3">
+                      {globalReports > 1 && (
+                        <Badge variant="destructive" className="flex items-center gap-1">
+                          <Users className="w-3 h-3" />
+                          <AlertTriangle className="w-3 h-3" />
+                          {globalReports} signalements
+                        </Badge>
                       )}
-                    </Button>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         )}
+
+        {/* Info note */}
+        <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/50 text-sm text-muted-foreground">
+          <Info className="w-4 h-4 mt-0.5 flex-shrink-0" />
+          <p>
+            Les numéros ajoutés à votre liste noire ne peuvent pas être supprimés. 
+            Cette liste est privée et n'est visible que par vous.
+          </p>
+        </div>
       </CardContent>
     </Card>
   );
