@@ -227,15 +227,18 @@ const AdminCouriersTable = ({
                   </div>
                 </td>
                 <td className="px-4 py-3 text-center">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onViewProfile(courier.courier_id)}
-                    className="gap-1"
+                  <a
+                    href={`/courier/${courier.courier_id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                    }}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium rounded-md hover:bg-secondary transition-colors"
                   >
                     <ExternalLink className="w-4 h-4" />
                     Voir
-                  </Button>
+                  </a>
                 </td>
               </tr>
             ))}
