@@ -1,71 +1,11 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import CourierCard from './CourierCard';
-
-const mockCouriers = [
-  {
-    id: '1',
-    name: 'Ahmed Benali',
-    city: 'casablanca',
-    vehicleType: 'moto' as const,
-    rating: 4.8,
-    deliveries: 234,
-    isAvailable: true,
-    isVerified: true,
-  },
-  {
-    id: '2',
-    name: 'Fatima Zahra',
-    city: 'rabat',
-    vehicleType: 'voiture' as const,
-    rating: 4.9,
-    deliveries: 567,
-    isAvailable: true,
-    isVerified: true,
-  },
-  {
-    id: '3',
-    name: 'Youssef Alami',
-    city: 'marrakech',
-    vehicleType: 'velo' as const,
-    rating: 4.6,
-    deliveries: 123,
-    isAvailable: false,
-    isVerified: false,
-  },
-  {
-    id: '4',
-    name: 'Karim Idrissi',
-    city: 'tanger',
-    vehicleType: 'moto' as const,
-    rating: 4.7,
-    deliveries: 345,
-    isAvailable: true,
-    isVerified: true,
-  },
-  {
-    id: '5',
-    name: 'Salma Bennani',
-    city: 'fes',
-    vehicleType: 'voiture' as const,
-    rating: 4.5,
-    deliveries: 89,
-    isAvailable: true,
-    isVerified: false,
-  },
-  {
-    id: '6',
-    name: 'Omar Tazi',
-    city: 'casablanca',
-    vehicleType: 'moto' as const,
-    rating: 4.9,
-    deliveries: 678,
-    isAvailable: true,
-    isVerified: true,
-  },
-];
+import { useCouriers } from '@/hooks/useCouriers';
+import { Loader2 } from 'lucide-react';
 
 const CouriersSection = () => {
   const { t } = useLanguage();
+  const { couriers, isLoading } = useCouriers({ limit: 6 });
 
   return (
     <section id="couriers" className="py-20 bg-secondary/30">
@@ -80,12 +20,40 @@ const CouriersSection = () => {
           </p>
         </div>
 
+        {/* Loading State */}
+        {isLoading && (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!isLoading && couriers.length === 0 && (
+          <div className="text-center py-12">
+            <p className="text-muted-foreground">
+              {t('couriers.noCouriers') || 'Aucun livreur disponible pour le moment'}
+            </p>
+          </div>
+        )}
+
         {/* Courier Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {mockCouriers.map((courier) => (
-            <CourierCard key={courier.id} {...courier} />
-          ))}
-        </div>
+        {!isLoading && couriers.length > 0 && (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {couriers.map((courier) => (
+              <CourierCard 
+                key={courier.id} 
+                id={courier.id}
+                name={courier.full_name}
+                city={courier.city || ''}
+                vehicleType={(courier.vehicle_type as 'moto' | 'velo' | 'voiture') || 'moto'}
+                rating={courier.rating}
+                deliveries={courier.total_deliveries}
+                isAvailable={courier.is_available}
+                isVerified={courier.is_verified}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
