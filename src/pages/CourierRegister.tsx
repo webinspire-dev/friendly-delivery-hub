@@ -1,0 +1,297 @@
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { MapPin, Mail, Phone, Lock, Eye, EyeOff, ArrowLeft, Loader2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { z } from 'zod';
+
+const CourierRegister = () => {
+  const { t, direction } = useLanguage();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Validation schema
+  const registerSchema = z.object({
+    fullName: z.string().min(2, t('register.error.nameTooShort')).max(100),
+    email: z.string().email(t('register.error.invalidEmail')),
+    phone: z.string().min(10, t('register.error.invalidPhone')).max(15),
+    password: z.string().min(6, t('register.error.passwordTooShort')),
+    confirmPassword: z.string(),
+  }).refine((data) => data.password === data.confirmPassword, {
+    message: t('register.error.passwordMismatch'),
+    path: ['confirmPassword'],
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+    // Clear error when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: '' }));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrors({});
+    
+    // Validate form
+    const result = registerSchema.safeParse(formData);
+    if (!result.success) {
+      const fieldErrors: Record<string, string> = {};
+      result.error.errors.forEach((error) => {
+        if (error.path[0]) {
+          fieldErrors[error.path[0] as string] = error.message;
+        }
+      });
+      setErrors(fieldErrors);
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const redirectUrl = `${window.location.origin}/`;
+      
+      // Sign up the user
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: formData.email,
+        password: formData.password,
+        options: {
+          emailRedirectTo: redirectUrl,
+          data: {
+            full_name: formData.fullName,
+            phone: formData.phone,
+          }
+        }
+      });
+
+      if (authError) {
+        if (authError.message.includes('already registered')) {
+          setErrors({ email: t('register.error.emailExists') });
+        } else {
+          toast({
+            title: t('register.error.title'),
+            description: authError.message,
+            variant: 'destructive',
+          });
+        }
+        setIsLoading(false);
+        return;
+      }
+
+      if (authData.user) {
+        // Create courier profile
+        const { error: profileError } = await supabase
+          .from('courier_profiles')
+          .insert({
+            user_id: authData.user.id,
+            full_name: formData.fullName,
+            phone: formData.phone,
+          });
+
+        if (profileError) {
+          console.error('Profile creation error:', profileError);
+        }
+
+        toast({
+          title: t('register.success.title'),
+          description: t('register.success.message'),
+        });
+
+        navigate('/courier/login');
+      }
+    } catch (error) {
+      toast({
+        title: t('register.error.title'),
+        description: t('register.error.generic'),
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background flex items-center justify-center p-4" dir={direction}>
+      {/* Back button */}
+      <Link 
+        to="/" 
+        className="fixed top-4 left-4 p-2 rounded-lg bg-secondary hover:bg-secondary/80 transition-colors z-10"
+      >
+        <ArrowLeft className="w-5 h-5" />
+      </Link>
+
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center space-y-4">
+          {/* Logo */}
+          <div className="flex justify-center">
+            <div className="w-14 h-14 rounded-xl bg-primary flex items-center justify-center">
+              <MapPin className="w-7 h-7 text-primary-foreground" />
+            </div>
+          </div>
+          <div>
+            <CardTitle className="text-2xl">{t('register.title')}</CardTitle>
+            <CardDescription className="mt-2">{t('register.subtitle')}</CardDescription>
+          </div>
+        </CardHeader>
+
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Full Name */}
+            <div className="space-y-2">
+              <Label htmlFor="fullName">{t('register.fullName')}</Label>
+              <div className="relative">
+                <Input
+                  id="fullName"
+                  name="fullName"
+                  type="text"
+                  placeholder={t('register.fullNamePlaceholder')}
+                  value={formData.fullName}
+                  onChange={handleChange}
+                  className={errors.fullName ? 'border-destructive' : ''}
+                />
+              </div>
+              {errors.fullName && (
+                <p className="text-sm text-destructive">{errors.fullName}</p>
+              )}
+            </div>
+
+            {/* Email */}
+            <div className="space-y-2">
+              <Label htmlFor="email">{t('register.email')}</Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder={t('register.emailPlaceholder')}
+                  value={formData.email}
+                  onChange={handleChange}
+                  className={`pl-10 ${errors.email ? 'border-destructive' : ''}`}
+                />
+              </div>
+              {errors.email && (
+                <p className="text-sm text-destructive">{errors.email}</p>
+              )}
+            </div>
+
+            {/* Phone */}
+            <div className="space-y-2">
+              <Label htmlFor="phone">{t('register.phone')}</Label>
+              <div className="relative">
+                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  placeholder={t('register.phonePlaceholder')}
+                  value={formData.phone}
+                  onChange={handleChange}
+                  className={`pl-10 ${errors.phone ? 'border-destructive' : ''}`}
+                />
+              </div>
+              {errors.phone && (
+                <p className="text-sm text-destructive">{errors.phone}</p>
+              )}
+            </div>
+
+            {/* Password */}
+            <div className="space-y-2">
+              <Label htmlFor="password">{t('register.password')}</Label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  id="password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder={t('register.passwordPlaceholder')}
+                  value={formData.password}
+                  onChange={handleChange}
+                  className={`pl-10 pr-10 ${errors.password ? 'border-destructive' : ''}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {errors.password && (
+                <p className="text-sm text-destructive">{errors.password}</p>
+              )}
+            </div>
+
+            {/* Confirm Password */}
+            <div className="space-y-2">
+              <Label htmlFor="confirmPassword">{t('register.confirmPassword')}</Label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  placeholder={t('register.confirmPasswordPlaceholder')}
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  className={`pl-10 pr-10 ${errors.confirmPassword ? 'border-destructive' : ''}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {errors.confirmPassword && (
+                <p className="text-sm text-destructive">{errors.confirmPassword}</p>
+              )}
+            </div>
+
+            {/* Submit Button */}
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {t('register.loading')}
+                </>
+              ) : (
+                t('register.submit')
+              )}
+            </Button>
+
+            {/* Login Link */}
+            <p className="text-center text-sm text-muted-foreground">
+              {t('register.hasAccount')}{' '}
+              <Link to="/courier/login" className="text-primary hover:underline font-medium">
+                {t('register.login')}
+              </Link>
+            </p>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default CourierRegister;

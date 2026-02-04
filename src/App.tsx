@@ -6,6 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import SearchResults from "./pages/SearchResults";
 import CourierProfile from "./pages/CourierProfile";
+import CourierRegister from "./pages/CourierRegister";
+import CourierLogin from "./pages/CourierLogin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -20,6 +22,8 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/search" element={<SearchResults />} />
           <Route path="/courier/:id" element={<CourierProfile />} />
+          <Route path="/courier/register" element={<CourierRegister />} />
+          <Route path="/courier/login" element={<CourierLogin />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
