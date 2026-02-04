@@ -2,6 +2,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { MapPin, Menu } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const Header = () => {
   const { language, setLanguage, t } = useLanguage();
@@ -43,8 +44,8 @@ const Header = () => {
               {language === 'fr' ? 'العربية' : 'FR'}
             </button>
 
-            <Button variant="default" size="sm" className="hidden sm:flex">
-              {t('nav.login')}
+            <Button variant="default" size="sm" className="hidden sm:flex" asChild>
+              <Link to="/courier/login">{t('nav.login')}</Link>
             </Button>
 
             <button
@@ -69,8 +70,8 @@ const Header = () => {
               <a href="#become" className="text-muted-foreground hover:text-primary transition-colors py-2">
                 {t('nav.becomeCourier')}
               </a>
-              <Button variant="default" size="sm" className="w-full mt-2">
-                {t('nav.login')}
+              <Button variant="default" size="sm" className="w-full mt-2" asChild>
+                <Link to="/courier/login">{t('nav.login')}</Link>
               </Button>
             </nav>
           </div>

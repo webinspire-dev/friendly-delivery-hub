@@ -17,7 +17,8 @@ import {
   Settings,
   Loader2,
   Save,
-  CheckCircle
+  CheckCircle,
+  Navigation
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -49,6 +50,8 @@ const CourierDashboard = () => {
   const [profile, setProfile] = useState<CourierProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUpdatingAvailability, setIsUpdatingAvailability] = useState(false);
+  const [isGettingLocation, setIsGettingLocation] = useState(false);
   const [isAvailable, setIsAvailable] = useState(false);
   
   const [formData, setFormData] = useState({
@@ -123,15 +126,17 @@ const CourierDashboard = () => {
   };
 
   const handleAvailabilityToggle = async (checked: boolean) => {
-    if (!profile) return;
+    if (!profile || !user) return;
     
+    setIsUpdatingAvailability(true);
+    const previousValue = isAvailable;
     setIsAvailable(checked);
     
     try {
       const { error } = await supabase
         .from('courier_profiles')
         .update({ is_available: checked })
-        .eq('user_id', user?.id);
+        .eq('user_id', user.id);
 
       if (error) throw error;
 
@@ -140,13 +145,73 @@ const CourierDashboard = () => {
         description: checked ? t('dashboard.availableMessage') : t('dashboard.unavailableMessage'),
       });
     } catch (error) {
-      setIsAvailable(!checked);
+      console.error('Error updating availability:', error);
+      setIsAvailable(previousValue);
       toast({
         title: t('dashboard.error'),
         description: t('dashboard.updateError'),
         variant: 'destructive',
       });
+    } finally {
+      setIsUpdatingAvailability(false);
     }
+  };
+
+  const handleGetLocation = async () => {
+    if (!user || !navigator.geolocation) {
+      toast({
+        title: t('dashboard.error'),
+        description: t('dashboard.gpsNotSupported'),
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setIsGettingLocation(true);
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        
+        try {
+          const { error } = await supabase
+            .from('courier_profiles')
+            .update({ 
+              latitude, 
+              longitude 
+            })
+            .eq('user_id', user.id);
+
+          if (error) throw error;
+
+          setProfile(prev => prev ? { ...prev, latitude, longitude } : null);
+
+          toast({
+            title: t('dashboard.locationSaved'),
+            description: t('dashboard.locationSavedMessage'),
+          });
+        } catch (error) {
+          console.error('Error saving location:', error);
+          toast({
+            title: t('dashboard.error'),
+            description: t('dashboard.updateError'),
+            variant: 'destructive',
+          });
+        } finally {
+          setIsGettingLocation(false);
+        }
+      },
+      (error) => {
+        console.error('Geolocation error:', error);
+        setIsGettingLocation(false);
+        toast({
+          title: t('dashboard.error'),
+          description: t('dashboard.gpsError'),
+          variant: 'destructive',
+        });
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
   };
 
   const handleSaveProfile = async () => {
@@ -308,7 +373,8 @@ const CourierDashboard = () => {
                 {t('dashboard.availability')}
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
+              {/* Availability Toggle */}
               <div className="flex items-center justify-between p-4 rounded-xl bg-secondary/50">
                 <div>
                   <p className="font-medium text-foreground">{t('dashboard.availableForDelivery')}</p>
@@ -317,13 +383,50 @@ const CourierDashboard = () => {
                 <Switch
                   checked={isAvailable}
                   onCheckedChange={handleAvailabilityToggle}
+                  disabled={isUpdatingAvailability}
                 />
               </div>
               
-              <div className={`mt-4 p-4 rounded-xl ${isAvailable ? 'bg-green-500/10 border border-green-500/20' : 'bg-red-500/10 border border-red-500/20'}`}>
+              <div className={`p-4 rounded-xl ${isAvailable ? 'bg-green-500/10 border border-green-500/20' : 'bg-red-500/10 border border-red-500/20'}`}>
                 <p className={`text-sm ${isAvailable ? 'text-green-600' : 'text-red-600'}`}>
                   {isAvailable ? t('dashboard.visibleToClients') : t('dashboard.hiddenFromClients')}
                 </p>
+              </div>
+
+              {/* GPS Section */}
+              <div className="p-4 rounded-xl bg-secondary/50">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${profile?.latitude ? 'bg-primary/10' : 'bg-muted'}`}>
+                      <Navigation className={`w-5 h-5 ${profile?.latitude ? 'text-primary' : 'text-muted-foreground'}`} />
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground">{t('dashboard.gps')}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {profile?.latitude ? t('dashboard.gpsActive') : t('dashboard.gpsNotActive')}
+                      </p>
+                    </div>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={handleGetLocation}
+                    disabled={isGettingLocation}
+                  >
+                    {isGettingLocation ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        {t('dashboard.gettingLocation')}
+                      </>
+                    ) : (
+                      <>
+                        <MapPin className="w-4 h-4" />
+                        {t('dashboard.enableGps')}
+                      </>
+                    )}
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground mt-2">{t('dashboard.gpsDescription')}</p>
               </div>
             </CardContent>
           </Card>
@@ -378,17 +481,12 @@ const CourierDashboard = () => {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="vehicle_type">{t('dashboard.vehicleType')}</Label>
-                  <select
+                  <Input
                     id="vehicle_type"
-                    name="vehicle_type"
-                    value={formData.vehicle_type}
-                    onChange={handleChange}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                  >
-                    <option value="moto">{t('vehicle.moto')}</option>
-                    <option value="velo">{t('vehicle.velo')}</option>
-                    <option value="voiture">{t('vehicle.voiture')}</option>
-                  </select>
+                    value={t(`vehicle.${formData.vehicle_type}`) || formData.vehicle_type}
+                    disabled
+                    className="bg-muted cursor-not-allowed"
+                  />
                 </div>
               </div>
 

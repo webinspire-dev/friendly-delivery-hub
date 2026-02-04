@@ -19,6 +19,7 @@ const CourierRegister = () => {
     fullName: '',
     email: '',
     phone: '',
+    vehicleType: '',
     password: '',
     confirmPassword: '',
   });
@@ -32,6 +33,7 @@ const CourierRegister = () => {
     fullName: z.string().min(2, t('register.error.nameTooShort')).max(100),
     email: z.string().email(t('register.error.invalidEmail')),
     phone: z.string().min(10, t('register.error.invalidPhone')).max(15),
+    vehicleType: z.string().min(1, t('register.error.vehicleRequired')),
     password: z.string().min(6, t('register.error.passwordTooShort')),
     confirmPassword: z.string(),
   }).refine((data) => data.password === data.confirmPassword, {
@@ -39,7 +41,7 @@ const CourierRegister = () => {
     path: ['confirmPassword'],
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
     // Clear error when user starts typing
@@ -79,6 +81,7 @@ const CourierRegister = () => {
           data: {
             full_name: formData.fullName,
             phone: formData.phone,
+            vehicle_type: formData.vehicleType,
           }
         }
       });
@@ -105,6 +108,7 @@ const CourierRegister = () => {
             user_id: authData.user.id,
             full_name: formData.fullName,
             phone: formData.phone,
+            vehicle_type: formData.vehicleType,
           });
 
         if (profileError) {
@@ -214,7 +218,26 @@ const CourierRegister = () => {
               )}
             </div>
 
-            {/* Password */}
+            {/* Vehicle Type */}
+            <div className="space-y-2">
+              <Label htmlFor="vehicleType">{t('register.vehicleType')}</Label>
+              <select
+                id="vehicleType"
+                name="vehicleType"
+                value={formData.vehicleType}
+                onChange={handleChange}
+                className={`flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm ${errors.vehicleType ? 'border-destructive' : 'border-input'}`}
+              >
+                <option value="">{t('register.selectVehicle')}</option>
+                <option value="moto">{t('vehicle.moto')}</option>
+                <option value="velo">{t('vehicle.velo')}</option>
+                <option value="voiture">{t('vehicle.voiture')}</option>
+              </select>
+              {errors.vehicleType && (
+                <p className="text-sm text-destructive">{errors.vehicleType}</p>
+              )}
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="password">{t('register.password')}</Label>
               <div className="relative">
