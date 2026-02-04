@@ -104,6 +104,7 @@ const CourierDashboard = () => {
 
       if (error) {
         console.error('Error fetching profile:', error);
+        setIsLoading(false);
         return;
       }
 
@@ -117,10 +118,45 @@ const CourierDashboard = () => {
           vehicle_type: data.vehicle_type || 'moto',
           bio: data.bio || '',
         });
+        setIsLoading(false);
+      } else {
+        // Profile doesn't exist, create one from user metadata
+        const metadata = user.user_metadata;
+        const newProfile = {
+          user_id: user.id,
+          full_name: metadata?.full_name || user.email?.split('@')[0] || 'Livreur',
+          phone: metadata?.phone || '',
+          vehicle_type: metadata?.vehicle_type || 'moto',
+        };
+
+        const { data: createdProfile, error: createError } = await supabase
+          .from('courier_profiles')
+          .insert(newProfile)
+          .select()
+          .single();
+
+        if (createError) {
+          console.error('Error creating profile:', createError);
+          toast({
+            title: t('dashboard.error'),
+            description: t('dashboard.updateError'),
+            variant: 'destructive',
+          });
+        } else if (createdProfile) {
+          setProfile(createdProfile);
+          setIsAvailable(createdProfile.is_available ?? false);
+          setFormData({
+            full_name: createdProfile.full_name || '',
+            phone: createdProfile.phone || '',
+            city: createdProfile.city || '',
+            vehicle_type: createdProfile.vehicle_type || 'moto',
+            bio: createdProfile.bio || '',
+          });
+        }
+        setIsLoading(false);
       }
     } catch (error) {
       console.error('Error:', error);
-    } finally {
       setIsLoading(false);
     }
   };
