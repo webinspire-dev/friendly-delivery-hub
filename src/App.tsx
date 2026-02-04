@@ -9,6 +9,7 @@ import SearchResults from "./pages/SearchResults";
 import CourierProfile from "./pages/CourierProfile";
 import CourierRegister from "./pages/CourierRegister";
 import CourierLogin from "./pages/CourierLogin";
+import CourierDashboard from "./pages/CourierDashboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -26,6 +27,7 @@ const App = () => (
             <Route path="/courier/:id" element={<CourierProfile />} />
             <Route path="/courier/register" element={<CourierRegister />} />
             <Route path="/courier/login" element={<CourierLogin />} />
+            <Route path="/courier/dashboard" element={<CourierDashboard />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
