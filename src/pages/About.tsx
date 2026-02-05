@@ -1,4 +1,4 @@
- import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
+ import { useLanguage } from '@/contexts/LanguageContext';
  import Header from '@/components/Header';
  import Footer from '@/components/Footer';
  import SEO from '@/components/SEO';
@@ -106,12 +106,6 @@
    );
  };
  
- const About = () => {
-   return (
-     <LanguageProvider>
-       <AboutContent />
-     </LanguageProvider>
-   );
- };
+ const About = () => <AboutContent />;
  
  export default About;
