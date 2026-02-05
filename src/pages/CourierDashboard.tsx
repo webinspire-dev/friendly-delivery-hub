@@ -55,6 +55,7 @@ const CourierDashboard = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [isUpdatingAvailability, setIsUpdatingAvailability] = useState(false);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
+  const [isDisablingLocation, setIsDisablingLocation] = useState(false);
   const [isAvailable, setIsAvailable] = useState(false);
   const [showLocationPrompt, setShowLocationPrompt] = useState(false);
   
@@ -259,6 +260,40 @@ const CourierDashboard = () => {
     );
   };
 
+  const handleDisableLocation = async () => {
+    if (!user) return;
+
+    setIsDisablingLocation(true);
+
+    try {
+      const { error } = await supabase
+        .from('courier_profiles')
+        .update({ 
+          latitude: null, 
+          longitude: null 
+        })
+        .eq('user_id', user.id);
+
+      if (error) throw error;
+
+      setProfile(prev => prev ? { ...prev, latitude: null, longitude: null } : null);
+
+      toast({
+        title: t('dashboard.locationDisabled'),
+        description: t('dashboard.locationDisabledMessage'),
+      });
+    } catch (error) {
+      console.error('Error disabling location:', error);
+      toast({
+        title: t('dashboard.error'),
+        description: t('dashboard.updateError'),
+        variant: 'destructive',
+      });
+    } finally {
+      setIsDisablingLocation(false);
+    }
+  };
+
   const handleSaveProfile = async () => {
     if (!user) return;
     
@@ -461,24 +496,41 @@ const CourierDashboard = () => {
                       </p>
                     </div>
                   </div>
-                  <Button 
-                    variant={profile?.latitude ? "secondary" : "outline"}
-                    size="sm" 
-                    onClick={handleGetLocation}
-                    disabled={isGettingLocation}
-                  >
-                    {isGettingLocation ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        {t('dashboard.gettingLocation')}
-                      </>
-                    ) : (
-                      <>
-                        <MapPin className="w-4 h-4" />
-                        {profile?.latitude ? t('dashboard.updateGps') : t('dashboard.enableGps')}
-                      </>
+                  <div className="flex items-center gap-2">
+                    {profile?.latitude && (
+                      <Button 
+                        variant="ghost"
+                        size="sm" 
+                        onClick={handleDisableLocation}
+                        disabled={isDisablingLocation}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-500/10"
+                      >
+                        {isDisablingLocation ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          t('dashboard.disableGps')
+                        )}
+                      </Button>
                     )}
-                  </Button>
+                    <Button 
+                      variant={profile?.latitude ? "secondary" : "outline"}
+                      size="sm" 
+                      onClick={handleGetLocation}
+                      disabled={isGettingLocation}
+                    >
+                      {isGettingLocation ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          {t('dashboard.gettingLocation')}
+                        </>
+                      ) : (
+                        <>
+                          <MapPin className="w-4 h-4" />
+                          {profile?.latitude ? t('dashboard.updateGps') : t('dashboard.enableGps')}
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
                 <p className={`text-xs mt-2 ${profile?.latitude ? 'text-green-600' : 'text-muted-foreground'}`}>
                   {profile?.latitude ? t('dashboard.gpsActiveDescription') : t('dashboard.gpsDescription')}
