@@ -38,7 +38,7 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-background/10 mt-10 pt-6 text-center text-sm text-background/50">
-          © 2024 Livreur Autour de Moi. {t('footer.rights')}.
+          © 2026 Livreur Autour de Moi. {t('footer.rights')}.
         </div>
       </div>
     </footer>
