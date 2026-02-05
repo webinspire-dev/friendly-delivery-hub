@@ -15,7 +15,7 @@ interface LanguageContextType {
 const translations: Record<Language, Record<string, string>> = {
   fr: {
     'hero.title': 'Trouvez un livreur près de chez vous',
-    'hero.subtitle': 'Rapide, local et fiable',
+    'hero.subtitle': 'La première plateforme de mise en relation entre clients et livreurs locaux au Maroc',
     'hero.cta': 'Rechercher un livreur',
     'hero.selectCity': 'Choisir une ville',
     'nav.home': 'Accueil',
@@ -145,7 +145,7 @@ const translations: Record<Language, Record<string, string>> = {
   },
   ar: {
     'hero.title': 'ابحث عن موصل بالقرب منك',
-    'hero.subtitle': 'سريع، محلي وموثوق',
+    'hero.subtitle': 'أول منصة في المغرب للربط بين العملاء وعمال التوصيل المحليين',
     'hero.cta': 'البحث عن موصل',
     'hero.selectCity': 'اختر مدينة',
     'nav.home': 'الرئيسية',
