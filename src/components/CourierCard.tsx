@@ -54,7 +54,7 @@ const CourierCard = ({
       onClick={handleCardClick}
     >
       {/* Availability Badge */}
-      <div className={`absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-medium ${
+      <div className={`absolute top-4 right-4 z-10 px-3 py-1 rounded-full text-xs font-medium ${
         isAvailable
           ? 'bg-green-500/10 text-green-600'
           : 'bg-muted text-muted-foreground'
