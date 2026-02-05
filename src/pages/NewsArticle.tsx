@@ -51,16 +51,16 @@
           noIndex={true}
         />
          <Header />
-         <main className="pt-24 pb-16">
-           <div className="container mx-auto px-4 text-center">
-             <h1 className="text-2xl font-bold text-foreground mb-4">
-               {isArabic ? 'المقال غير موجود' : 'Article non trouvé'}
-             </h1>
-             <Link to="/news" className="text-primary hover:underline">
-               {isArabic ? 'العودة للأخبار' : 'Retour aux actualités'}
-             </Link>
-           </div>
-         </main>
+        <main className="pt-24 pb-16">
+          <div className="container mx-auto px-4 text-center">
+            <h1 className="text-2xl font-bold text-foreground mb-4">
+              {isArabic ? 'المقال غير موجود' : 'Article non trouvé'}
+            </h1>
+            <Link to="/news" className="text-primary hover:underline">
+              {isArabic ? 'العودة للأخبار' : 'Retour aux actualités'}
+            </Link>
+          </div>
+        </main>
          <Footer />
        </div>
      );

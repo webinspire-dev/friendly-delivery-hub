@@ -64,157 +64,157 @@ const SearchResults = () => {
         {/* Search Header */}
         <div className="bg-gradient-to-br from-primary/5 via-background to-secondary/20 border-b border-border">
           <div className="container mx-auto px-4 py-8">
-            {/* Back Button */}
-            <button 
-              onClick={() => navigate('/')}
-              className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
-            >
-              <ArrowLeft className={`w-4 h-4 ${direction === 'rtl' ? 'rotate-180' : ''}`} />
-              <span>{direction === 'rtl' ? 'العودة للرئيسية' : 'Retour à l\'accueil'}</span>
-            </button>
+          {/* Back Button */}
+          <button 
+            onClick={() => navigate('/')}
+            className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
+          >
+            <ArrowLeft className={`w-4 h-4 ${direction === 'rtl' ? 'rotate-180' : ''}`} />
+            <span>{t('search.backToHome')}</span>
+          </button>
 
-            {/* Title */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                    {isNearbyMode ? (
-                      <Navigation className="w-5 h-5 text-primary" />
-                    ) : (
-                      <MapPin className="w-5 h-5 text-primary" />
-                    )}
-                  </div>
-                  <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
-                    {isNearbyMode 
-                      ? (direction === 'rtl' ? 'الموصلون القريبون منك' : 'Livreurs près de vous')
-                      : `${direction === 'rtl' ? 'الموصلون في' : 'Livreurs à'} ${t(`cities.${city}`)}`
-                    }
-                  </h1>
-                </div>
-                <p className="text-muted-foreground">
-                  {isLoading ? (
-                    <span className="flex items-center gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      {direction === 'rtl' ? 'جاري التحميل...' : 'Chargement...'}
-                    </span>
+          {/* Title */}
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  {isNearbyMode ? (
+                    <Navigation className="w-5 h-5 text-primary" />
                   ) : (
-                    <>
-                      {availableCouriers.length} {direction === 'rtl' ? 'موصل متاح' : 'livreurs disponibles'} • {couriers.length} {direction === 'rtl' ? 'إجمالي' : 'au total'}
-                    </>
+                    <MapPin className="w-5 h-5 text-primary" />
                   )}
-                </p>
-              </div>
-
-              {/* Quick Stats */}
-              {!isLoading && (
-                <div className="flex items-center gap-4">
-                  <div className="px-4 py-2 rounded-xl bg-green-500/10 text-green-600 text-sm font-medium">
-                    {availableCouriers.length} {direction === 'rtl' ? 'متاحون الآن' : 'disponibles maintenant'}
-                  </div>
                 </div>
-              )}
+                <h1 className="text-2xl sm:text-3xl font-bold text-foreground">
+                  {isNearbyMode 
+                    ? t('search.nearbyTitle')
+                    : `${t('search.cityTitle')} ${t(`cities.${city}`)}`
+                  }
+                </h1>
+              </div>
+              <p className="text-muted-foreground">
+                {isLoading ? (
+                  <span className="flex items-center gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    {t('search.loading')}
+                  </span>
+                ) : (
+                  <>
+                    {availableCouriers.length} {t('search.available')} • {couriers.length} {t('search.total')}
+                  </>
+                )}
+              </p>
             </div>
+
+            {/* Quick Stats */}
+            {!isLoading && (
+              <div className="flex items-center gap-4">
+                <div className="px-4 py-2 rounded-xl bg-green-500/10 text-green-600 text-sm font-medium">
+                  {availableCouriers.length} {t('search.availableNow')}
+                </div>
+              </div>
+            )}
           </div>
         </div>
+      </div>
 
         {/* Filters */}
         <div className="border-b border-border bg-card/50 sticky top-16 z-40 backdrop-blur-sm">
           <div className="container mx-auto px-4 py-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <SlidersHorizontal className="w-4 h-4" />
-                <span>{direction === 'rtl' ? 'فلترة:' : 'Filtrer:'}</span>
-              </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <SlidersHorizontal className="w-4 h-4" />
+              <span>{t('search.filter')}</span>
+            </div>
 
-              {/* Distance Filter (only in nearby mode) */}
-              {isNearbyMode && (
-                <>
-                  <select
-                    value={maxDistance}
-                    onChange={(e) => setMaxDistance(Number(e.target.value))}
-                    className="px-3 py-1.5 rounded-lg bg-secondary text-sm font-medium border-0 focus:ring-2 focus:ring-primary"
-                  >
-                    <option value={5}>{direction === 'rtl' ? '5 كم' : '5 km'}</option>
-                    <option value={10}>{direction === 'rtl' ? '10 كم' : '10 km'}</option>
-                    <option value={25}>{direction === 'rtl' ? '25 كم' : '25 km'}</option>
-                    <option value={50}>{direction === 'rtl' ? '50 كم' : '50 km'}</option>
-                    <option value={100}>{direction === 'rtl' ? '100 كم' : '100 km'}</option>
-                  </select>
-                  <div className="w-px h-6 bg-border hidden sm:block" />
-                </>
-              )}
+            {/* Distance Filter (only in nearby mode) */}
+            {isNearbyMode && (
+              <>
+                <select
+                  value={maxDistance}
+                  onChange={(e) => setMaxDistance(Number(e.target.value))}
+                  className="px-3 py-1.5 rounded-lg bg-secondary text-sm font-medium border-0 focus:ring-2 focus:ring-primary"
+                >
+                  <option value={5}>5 km</option>
+                  <option value={10}>10 km</option>
+                  <option value={25}>25 km</option>
+                  <option value={50}>50 km</option>
+                  <option value={100}>100 km</option>
+                </select>
+                <div className="w-px h-6 bg-border hidden sm:block" />
+              </>
+            )}
 
-              {/* Vehicle Type Filter */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setVehicleFilter('all')}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                    vehicleFilter === 'all' 
-                      ? 'bg-primary text-primary-foreground' 
-                      : 'bg-secondary hover:bg-secondary/80 text-foreground'
-                  }`}
-                >
-                  {direction === 'rtl' ? 'الكل' : 'Tous'}
-                </button>
-                <button
-                  onClick={() => setVehicleFilter('moto')}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
-                    vehicleFilter === 'moto' 
-                      ? 'bg-primary text-primary-foreground' 
-                      : 'bg-secondary hover:bg-secondary/80 text-foreground'
-                  }`}
-                >
-                  <Bike className="w-3.5 h-3.5" />
-                  {t('vehicle.moto')}
-                </button>
-                <button
-                  onClick={() => setVehicleFilter('voiture')}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
-                    vehicleFilter === 'voiture' 
-                      ? 'bg-primary text-primary-foreground' 
-                      : 'bg-secondary hover:bg-secondary/80 text-foreground'
-                  }`}
-                >
-                  <Car className="w-3.5 h-3.5" />
-                  {t('vehicle.voiture')}
-                </button>
-                <button
-                  onClick={() => setVehicleFilter('velo')}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
-                    vehicleFilter === 'velo' 
-                      ? 'bg-primary text-primary-foreground' 
-                      : 'bg-secondary hover:bg-secondary/80 text-foreground'
-                  }`}
-                >
-                  <Bike className="w-3.5 h-3.5" />
-                  {t('vehicle.velo')}
-                </button>
-              </div>
-
-              <div className="w-px h-6 bg-border hidden sm:block" />
-
-              {/* Toggle Filters */}
+            {/* Vehicle Type Filter */}
+            <div className="flex items-center gap-2">
               <button
-                onClick={() => setAvailableOnly(!availableOnly)}
+                onClick={() => setVehicleFilter('all')}
                 className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                  availableOnly 
-                    ? 'bg-green-500/10 text-green-600 border border-green-500/30' 
+                  vehicleFilter === 'all' 
+                    ? 'bg-primary text-primary-foreground' 
                     : 'bg-secondary hover:bg-secondary/80 text-foreground'
                 }`}
               >
-                {direction === 'rtl' ? 'متاحون فقط' : 'Disponibles uniquement'}
+                {t('search.all')}
               </button>
               <button
-                onClick={() => setVerifiedOnly(!verifiedOnly)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                  verifiedOnly 
-                    ? 'bg-primary/10 text-primary border border-primary/30' 
+                onClick={() => setVehicleFilter('moto')}
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                  vehicleFilter === 'moto' 
+                    ? 'bg-primary text-primary-foreground' 
                     : 'bg-secondary hover:bg-secondary/80 text-foreground'
                 }`}
               >
-                {direction === 'rtl' ? 'موثقون فقط' : 'Vérifiés uniquement'}
+                <Bike className="w-3.5 h-3.5" />
+                {t('vehicle.moto')}
+              </button>
+              <button
+                onClick={() => setVehicleFilter('voiture')}
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                  vehicleFilter === 'voiture' 
+                    ? 'bg-primary text-primary-foreground' 
+                    : 'bg-secondary hover:bg-secondary/80 text-foreground'
+                }`}
+              >
+                <Car className="w-3.5 h-3.5" />
+                {t('vehicle.voiture')}
+              </button>
+              <button
+                onClick={() => setVehicleFilter('velo')}
+                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                  vehicleFilter === 'velo' 
+                    ? 'bg-primary text-primary-foreground' 
+                    : 'bg-secondary hover:bg-secondary/80 text-foreground'
+                }`}
+              >
+                <Bike className="w-3.5 h-3.5" />
+                {t('vehicle.velo')}
               </button>
             </div>
+
+            <div className="w-px h-6 bg-border hidden sm:block" />
+
+            {/* Toggle Filters */}
+            <button
+              onClick={() => setAvailableOnly(!availableOnly)}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                availableOnly 
+                  ? 'bg-green-500/10 text-green-600 border border-green-500/30' 
+                  : 'bg-secondary hover:bg-secondary/80 text-foreground'
+              }`}
+            >
+              {t('search.availableOnly')}
+            </button>
+            <button
+              onClick={() => setVerifiedOnly(!verifiedOnly)}
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                verifiedOnly 
+                  ? 'bg-primary/10 text-primary border border-primary/30' 
+                  : 'bg-secondary hover:bg-secondary/80 text-foreground'
+              }`}
+            >
+              {t('search.verifiedOnly')}
+            </button>
+          </div>
           </div>
         </div>
 
@@ -237,10 +237,10 @@ const SearchResults = () => {
                   </div>
                   <div>
                     <h2 className="text-lg font-semibold text-foreground">
-                      {direction === 'rtl' ? 'قريبين بزاف منك' : 'Très proches de vous'}
+                      {t('search.veryClose')}
                     </h2>
                     <p className="text-sm text-muted-foreground">
-                      {direction === 'rtl' ? 'أقل من 1 كم' : 'À moins de 1 km'}
+                      {t('search.lessThan1km')}
                     </p>
                   </div>
                   <span className="ml-auto px-3 py-1 rounded-full bg-green-500/10 text-green-600 text-sm font-medium">
@@ -273,7 +273,7 @@ const SearchResults = () => {
               {otherCouriers.length > 0 && (
                 <div className="border-t border-border pt-6 mt-8">
                   <h2 className="text-lg font-semibold text-foreground mb-4">
-                    {direction === 'rtl' ? 'ليفرورات خرين' : 'Autres livreurs'}
+                    {t('search.otherCouriers')}
                   </h2>
                 </div>
               )}
@@ -317,20 +317,16 @@ const SearchResults = () => {
                 <Search className="w-10 h-10 text-muted-foreground" />
               </div>
               <h3 className="text-xl font-semibold text-foreground mb-2">
-                {direction === 'rtl' ? 'لم يتم العثور على موصلين' : 'Aucun livreur trouvé'}
+                {t('search.noCouriers')}
               </h3>
               <p className="text-muted-foreground mb-6 max-w-md mx-auto">
                 {isNearbyMode 
-                  ? (direction === 'rtl' 
-                      ? 'جرب زيادة نطاق البحث أو تعديل الفلاتر'
-                      : 'Essayez d\'augmenter le rayon de recherche ou de modifier vos filtres')
-                  : (direction === 'rtl' 
-                      ? 'جرب تعديل الفلاتر أو البحث في مدينة أخرى'
-                      : 'Essayez de modifier vos filtres ou de rechercher dans une autre ville')
+                  ? t('search.tryIncreaseRadius')
+                  : t('search.tryModifyFilters')
                 }
               </p>
               <Button onClick={resetFilters}>
-                {direction === 'rtl' ? 'إعادة تعيين الفلاتر' : 'Réinitialiser les filtres'}
+                {t('search.resetFilters')}
               </Button>
             </div>
           )}

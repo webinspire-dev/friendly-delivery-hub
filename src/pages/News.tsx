@@ -34,27 +34,24 @@
        <Header />
        <main className="pt-24 pb-16">
          <div className="container mx-auto px-4">
-           {/* Back link */}
-           <Link 
-             to="/" 
-             className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary mb-8 transition-colors"
-           >
-             <ArrowLeft className="w-4 h-4" />
-             {isArabic ? 'العودة للرئيسية' : 'Retour à l\'accueil'}
-           </Link>
- 
-           {/* Title */}
-           <div className="text-center mb-12">
-             <h1 className="text-4xl font-bold text-foreground mb-4">
-               {isArabic ? 'الأخبار والمستجدات' : 'Nouveautés'}
-             </h1>
-             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-               {isArabic 
-                 ? 'اكتشف آخر الأخبار والتحديثات من منصتنا'
-                 : 'Découvrez les dernières actualités et mises à jour de notre plateforme'
-               }
-             </p>
-           </div>
+          {/* Back link */}
+          <Link 
+            to="/" 
+            className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary mb-8 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            {t('news.backToHome')}
+          </Link>
+
+          {/* Title */}
+          <div className="text-center mb-12">
+            <h1 className="text-4xl font-bold text-foreground mb-4">
+              {t('news.title')}
+            </h1>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              {t('news.subtitle')}
+            </p>
+          </div>
  
            {/* Articles Grid */}
            {isLoading ? (
@@ -109,11 +106,11 @@
                ))}
              </div>
            ) : (
-             <div className="text-center py-16">
-               <p className="text-muted-foreground text-lg">
-                 {isArabic ? 'لا توجد مقالات حالياً' : 'Aucun article pour le moment'}
-               </p>
-             </div>
+            <div className="text-center py-16">
+              <p className="text-muted-foreground text-lg">
+                {t('news.noArticles')}
+              </p>
+            </div>
            )}
          </div>
        </main>
