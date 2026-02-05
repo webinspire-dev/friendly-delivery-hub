@@ -62,7 +62,8 @@ export function useCouriers(options: UseCouriersOptions = {}) {
     try {
       let query = supabase
         .from('courier_profiles')
-        .select('*');
+        .select('*')
+        .eq('is_blocked', false); // Always exclude blocked couriers
 
       // Apply filters
       if (options.city) {
@@ -73,7 +74,12 @@ export function useCouriers(options: UseCouriersOptions = {}) {
         query = query.eq('vehicle_type', options.vehicleType);
       }
 
-      if (options.availableOnly) {
+      // In proximity mode, only show available couriers by default
+      // In city mode, respect the availableOnly filter
+      if (options.userLat && options.userLng) {
+        // Proximity mode: only show available couriers
+        query = query.eq('is_available', true);
+      } else if (options.availableOnly) {
         query = query.eq('is_available', true);
       }
 
