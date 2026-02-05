@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, BarChart3, Settings,
-  LogOut, Home, Ban
+  LogOut, Home, Ban, Newspaper
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -16,6 +16,7 @@ const menuItems = [
   { icon: LayoutDashboard, label: 'Tableau de bord', tab: 'dashboard' },
   { icon: Users, label: 'Livreurs', tab: 'couriers' },
   { icon: Ban, label: 'Liste noire', tab: 'blacklist' },
+  { icon: Newspaper, label: 'Articles', tab: 'articles' },
   { icon: BarChart3, label: 'Statistiques', tab: 'analytics' },
   { icon: Settings, label: 'Paramètres', tab: 'settings' },
 ];

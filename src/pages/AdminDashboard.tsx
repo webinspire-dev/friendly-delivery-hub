@@ -10,6 +10,7 @@ import AdminCouriersTable from '@/components/admin/AdminCouriersTable';
 import AdminAnalyticsChart from '@/components/admin/AdminAnalyticsChart';
 import AdminSettings from '@/components/admin/AdminSettings';
 import AdminBlacklist from '@/components/admin/AdminBlacklist';
+import AdminArticles from '@/components/admin/AdminArticles';
 
 interface CourierStat {
   courier_id: string;
@@ -291,6 +292,16 @@ const AdminDashboard = () => {
               <p className="text-muted-foreground">Consultez les numéros signalés par les livreurs</p>
             </div>
             <AdminBlacklist />
+          </div>
+        );
+      case 'articles':
+        return (
+          <div className="space-y-6">
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">Gestion des Articles</h1>
+              <p className="text-muted-foreground">Créez et gérez les articles de la page Nouveautés</p>
+            </div>
+            <AdminArticles />
           </div>
         );
       default:
