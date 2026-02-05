@@ -24,6 +24,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import BlacklistManager from '@/components/courier/BlacklistManager';
+import LocationPromptDialog from '@/components/LocationPromptDialog';
 import type { User as SupabaseUser, Session } from '@supabase/supabase-js';
 
 interface CourierProfile {
@@ -55,6 +56,7 @@ const CourierDashboard = () => {
   const [isUpdatingAvailability, setIsUpdatingAvailability] = useState(false);
   const [isGettingLocation, setIsGettingLocation] = useState(false);
   const [isAvailable, setIsAvailable] = useState(false);
+  const [showLocationPrompt, setShowLocationPrompt] = useState(false);
   
   const [formData, setFormData] = useState({
     full_name: '',
@@ -121,6 +123,11 @@ const CourierDashboard = () => {
           bio: data.bio || '',
         });
         setIsLoading(false);
+        
+        // Show location prompt if GPS is not enabled
+        if (!data.latitude || !data.longitude) {
+          setTimeout(() => setShowLocationPrompt(true), 500);
+        }
       } else {
         // Profile doesn't exist, create one from user metadata
         const metadata = user.user_metadata;
@@ -308,6 +315,13 @@ const CourierDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background" dir={direction}>
+      {/* Location Prompt Dialog */}
+      <LocationPromptDialog
+        open={showLocationPrompt}
+        onOpenChange={setShowLocationPrompt}
+        onEnableLocation={handleGetLocation}
+        isLoading={isGettingLocation}
+      />
       {/* Header */}
       <header className="bg-background/80 backdrop-blur-lg border-b border-border sticky top-0 z-50">
         <div className="container mx-auto px-4">
