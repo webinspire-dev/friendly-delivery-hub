@@ -46,6 +46,13 @@ const Header = () => {
             >
               {t('nav.home')}
             </Link>
+            <Link 
+              to="/news" 
+              className="text-muted-foreground hover:text-primary transition-colors"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {language === 'ar' ? 'الأخبار' : 'Nouveautés'}
+            </Link>
             <a 
               href="#couriers" 
               className="text-muted-foreground hover:text-primary transition-colors"
@@ -103,6 +110,16 @@ const Header = () => {
               >
                 {t('nav.home')}
               </Link>
+            <Link 
+              to="/news" 
+              className="text-muted-foreground hover:text-primary transition-colors py-2"
+              onClick={(e) => {
+                e.stopPropagation();
+                setMobileMenuOpen(false);
+              }}
+            >
+              {language === 'ar' ? 'الأخبار' : 'Nouveautés'}
+            </Link>
               <a 
                 href="#couriers" 
                 className="text-muted-foreground hover:text-primary transition-colors py-2"
