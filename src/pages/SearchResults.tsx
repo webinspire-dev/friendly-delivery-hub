@@ -39,6 +39,16 @@ const SearchResults = () => {
     [couriers]
   );
 
+  // Separate couriers within 1km and others
+  const { nearbyCouriers, otherCouriers } = useMemo(() => {
+    if (!isNearbyMode) {
+      return { nearbyCouriers: [], otherCouriers: couriers };
+    }
+    const nearby = couriers.filter(c => c.distance !== null && c.distance < 1);
+    const others = couriers.filter(c => c.distance === null || c.distance >= 1);
+    return { nearbyCouriers: nearby, otherCouriers: others };
+  }, [couriers, isNearbyMode]);
+
   const resetFilters = () => {
     setVehicleFilter('all');
     setAvailableOnly(false);
@@ -217,10 +227,63 @@ const SearchResults = () => {
             </div>
           )}
 
-          {/* Results Grid */}
-          {!isLoading && couriers.length > 0 && (
+          {/* Nearby Couriers (< 1km) */}
+          {!isLoading && isNearbyMode && nearbyCouriers.length > 0 && (
+            <>
+              <div className="mb-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-8 h-8 rounded-lg bg-green-500/10 flex items-center justify-center">
+                    <Navigation className="w-4 h-4 text-green-600" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-semibold text-foreground">
+                      {direction === 'rtl' ? 'قريبين بزاف منك' : 'Très proches de vous'}
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      {direction === 'rtl' ? 'أقل من 1 كم' : 'À moins de 1 km'}
+                    </p>
+                  </div>
+                  <span className="ml-auto px-3 py-1 rounded-full bg-green-500/10 text-green-600 text-sm font-medium">
+                    {nearbyCouriers.length} {direction === 'rtl' ? 'ليفرور' : 'livreur(s)'}
+                  </span>
+                </div>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {nearbyCouriers.map((courier) => (
+                    <div key={courier.id} className="relative ring-2 ring-green-500/30 rounded-2xl">
+                      <CourierCard 
+                        id={courier.id}
+                        name={courier.full_name}
+                        city={courier.city || ''}
+                        vehicleType={(courier.vehicle_type as 'moto' | 'velo' | 'voiture') || 'moto'}
+                        rating={courier.rating}
+                        deliveries={courier.total_deliveries}
+                        isAvailable={courier.is_available}
+                        isVerified={courier.is_verified}
+                      />
+                      {/* Distance Badge */}
+                      <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-green-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md">
+                        <Navigation className="w-3 h-3" />
+                        {Math.round(courier.distance! * 1000)} m
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              {otherCouriers.length > 0 && (
+                <div className="border-t border-border pt-6 mt-8">
+                  <h2 className="text-lg font-semibold text-foreground mb-4">
+                    {direction === 'rtl' ? 'ليفرورات خرين' : 'Autres livreurs'}
+                  </h2>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* Other Couriers (>= 1km) or all couriers in city mode */}
+          {!isLoading && (isNearbyMode ? otherCouriers : couriers).length > 0 && (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {couriers.map((courier) => (
+              {(isNearbyMode ? otherCouriers : couriers).map((courier) => (
                 <div key={courier.id} className="relative">
                   <CourierCard 
                     id={courier.id}
