@@ -1,8 +1,9 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
-import { MapPin, Menu } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import logo from '@/assets/logo.png';
 
 const Header = () => {
   const { language, setLanguage, t } = useLanguage();
@@ -33,12 +34,7 @@ const Header = () => {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-            <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-              <MapPin className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <span className="font-bold text-lg text-foreground hidden sm:block">
-              Livreur<span className="text-primary">ADM</span>
-            </span>
+            <img src={logo} alt="Livreur Autour de Moi" className="h-10 w-auto" />
           </Link>
 
           {/* Desktop Navigation */}
