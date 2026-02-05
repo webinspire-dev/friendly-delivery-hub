@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button';
 import { 
   MapPin, Star, CheckCircle, Bike, Car, ArrowLeft, Phone, 
   MessageCircle, Clock, Calendar, Shield, Award, Navigation,
-  Package, TrendingUp, ThumbsUp, Loader2
+  Package, TrendingUp, ThumbsUp, Loader2, MapPinOff
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAnalytics } from '@/hooks/useAnalytics';
@@ -366,6 +367,28 @@ const CourierProfile = () => {
                         : (direction === 'rtl' ? 'غير متاح' : 'Indisponible')
                       }
                     </span>
+                  </div>
+                  {/* GPS Status */}
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/50">
+                    <div className="flex items-center gap-3">
+                      {courier.latitude && courier.longitude ? (
+                        <Navigation className="w-5 h-5 text-green-500" />
+                      ) : (
+                        <MapPinOff className="w-5 h-5 text-muted-foreground" />
+                      )}
+                      <span className="text-muted-foreground">
+                        {direction === 'rtl' ? 'GPS' : 'GPS'}
+                      </span>
+                    </div>
+                    <Badge 
+                      variant={courier.latitude && courier.longitude ? 'default' : 'secondary'}
+                      className={courier.latitude && courier.longitude ? 'bg-green-500 hover:bg-green-500/80' : ''}
+                    >
+                      {courier.latitude && courier.longitude 
+                        ? (direction === 'rtl' ? 'مفعّل' : 'Actif')
+                        : (direction === 'rtl' ? 'غير مفعّل' : 'Inactif')
+                      }
+                    </Badge>
                   </div>
                 </div>
               </div>

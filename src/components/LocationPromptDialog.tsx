@@ -14,7 +14,7 @@ import { useState } from 'react';
 interface LocationPromptDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onEnableLocation: () => Promise<void>;
+  onEnableLocation: () => void;
   isLoading: boolean;
 }
 
@@ -49,8 +49,8 @@ const LocationPromptDialog = ({
 
   const t = direction === 'rtl' ? content.ar : content.fr;
 
-  const handleEnable = async () => {
-    await onEnableLocation();
+  const handleEnable = () => {
+    onEnableLocation();
     onOpenChange(false);
   };
 
