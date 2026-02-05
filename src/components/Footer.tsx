@@ -10,7 +10,7 @@ const Footer = () => {
         <div className="grid md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="md:col-span-2">
-            <img src={logo} alt="Livreur Autour de Moi" className="h-20 w-auto mb-4" />
+            <img src={logo} alt="Livreur Autour de Moi" className="h-40 w-auto mb-4" />
             <p className="text-background/70 max-w-sm">
               La plateforme de mise en relation entre clients et livreurs locaux au Maroc.
             </p>
