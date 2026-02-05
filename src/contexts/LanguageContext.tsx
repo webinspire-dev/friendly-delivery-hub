@@ -147,6 +147,9 @@ const translations: Record<Language, Record<string, string>> = {
     'dashboard.gpsError': 'Impossible d\'obtenir votre position',
     'dashboard.gpsNotSupported': 'La géolocalisation n\'est pas supportée',
     'dashboard.gettingLocation': 'Localisation...',
+    'dashboard.disableGps': 'Désactiver',
+    'dashboard.locationDisabled': 'GPS désactivé',
+    'dashboard.locationDisabledMessage': 'Vous n\'apparaîtrez plus dans les recherches à proximité',
   },
   ar: {
     'hero.title': 'لقا ليفرور قريب منك',
@@ -282,6 +285,9 @@ const translations: Record<Language, Record<string, string>> = {
     'dashboard.gpsError': 'ماقدرناش نلقاو البلاصة ديالك',
     'dashboard.gpsNotSupported': 'GPS ماشي مدعوم',
     'dashboard.gettingLocation': 'كنقلبو على البلاصة...',
+    'dashboard.disableGps': 'طفّي',
+    'dashboard.locationDisabled': 'GPS تطفى',
+    'dashboard.locationDisabledMessage': 'ماغاديش تبان فالريشيرش اللي قريبين',
   },
 };
 
