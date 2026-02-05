@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
@@ -10,15 +10,23 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { z } from 'zod';
 
+interface City {
+  id: string;
+  name: string;
+  name_ar: string | null;
+}
+
 const CourierRegister = () => {
-  const { t, direction } = useLanguage();
+  const { t, direction, language } = useLanguage();
   const navigate = useNavigate();
   const { toast } = useToast();
   
+  const [cities, setCities] = useState<City[]>([]);
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
+    city: '',
     vehicleType: '',
     password: '',
     confirmPassword: '',
@@ -28,11 +36,28 @@ const CourierRegister = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Fetch cities from database
+  useEffect(() => {
+    const fetchCities = async () => {
+      const { data, error } = await supabase
+        .from('cities')
+        .select('id, name, name_ar')
+        .eq('is_active', true)
+        .order('name');
+      
+      if (!error && data) {
+        setCities(data);
+      }
+    };
+    fetchCities();
+  }, []);
+
   // Validation schema
   const registerSchema = z.object({
     fullName: z.string().min(2, t('register.error.nameTooShort')).max(100),
     email: z.string().email(t('register.error.invalidEmail')),
     phone: z.string().min(10, t('register.error.invalidPhone')).max(15),
+    city: z.string().min(1, t('register.error.cityRequired')),
     vehicleType: z.string().min(1, t('register.error.vehicleRequired')),
     password: z.string().min(6, t('register.error.passwordTooShort')),
     confirmPassword: z.string(),
@@ -81,6 +106,7 @@ const CourierRegister = () => {
           data: {
             full_name: formData.fullName,
             phone: formData.phone,
+            city: formData.city,
             vehicle_type: formData.vehicleType,
           }
         }
@@ -108,6 +134,7 @@ const CourierRegister = () => {
             user_id: authData.user.id,
             full_name: formData.fullName,
             phone: formData.phone,
+            city: formData.city,
             vehicle_type: formData.vehicleType,
           });
 
@@ -215,6 +242,31 @@ const CourierRegister = () => {
               </div>
               {errors.phone && (
                 <p className="text-sm text-destructive">{errors.phone}</p>
+              )}
+            </div>
+
+            {/* City */}
+            <div className="space-y-2">
+              <Label htmlFor="city">{t('register.city')}</Label>
+              <div className="relative">
+                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <select
+                  id="city"
+                  name="city"
+                  value={formData.city}
+                  onChange={handleChange}
+                  className={`flex h-10 w-full rounded-md border bg-background pl-10 pr-3 py-2 text-sm ${errors.city ? 'border-destructive' : 'border-input'}`}
+                >
+                  <option value="">{t('register.selectCity')}</option>
+                  {cities.map((city) => (
+                    <option key={city.id} value={city.name}>
+                      {language === 'ar' && city.name_ar ? city.name_ar : city.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {errors.city && (
+                <p className="text-sm text-destructive">{errors.city}</p>
               )}
             </div>
 
