@@ -51,7 +51,7 @@ const Header = () => {
               className="text-muted-foreground hover:text-primary transition-colors"
               onClick={(e) => e.stopPropagation()}
             >
-              {language === 'ar' ? 'الأخبار' : 'Nouveautés'}
+              {t('news.title')}
             </Link>
             <a 
               href="#couriers" 
@@ -118,7 +118,7 @@ const Header = () => {
                 setMobileMenuOpen(false);
               }}
             >
-              {language === 'ar' ? 'الأخبار' : 'Nouveautés'}
+              {t('news.title')}
             </Link>
               <a 
                 href="#couriers" 

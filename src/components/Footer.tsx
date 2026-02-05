@@ -12,13 +12,13 @@ const Footer = () => {
           <div className="md:col-span-2">
             <img src={logo} alt="Livreur Autour de Moi" className="h-40 w-auto mb-4" />
             <p className="text-background/70 max-w-sm">
-              La plateforme de mise en relation entre clients et livreurs locaux au Maroc.
+              {t('footer.description')}
             </p>
           </div>
 
           {/* Links */}
           <div>
-            <h4 className="font-semibold mb-4">Navigation</h4>
+            <h4 className="font-semibold mb-4">{t('footer.navigation')}</h4>
             <ul className="space-y-2 text-background/70">
               <li><a href="#" className="hover:text-primary transition-colors">{t('nav.home')}</a></li>
               <li><a href="#couriers" className="hover:text-primary transition-colors">{t('nav.couriers')}</a></li>
@@ -28,7 +28,7 @@ const Footer = () => {
 
           {/* Legal */}
           <div>
-            <h4 className="font-semibold mb-4">Légal</h4>
+            <h4 className="font-semibold mb-4">{t('footer.legal')}</h4>
             <ul className="space-y-2 text-background/70">
               <li><a href="/about" className="hover:text-primary transition-colors">{t('footer.about')}</a></li>
               <li><a href="/contact" className="hover:text-primary transition-colors">{t('footer.contact')}</a></li>

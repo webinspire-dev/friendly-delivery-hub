@@ -112,10 +112,10 @@ const CourierProfile = () => {
       <div className="min-h-screen bg-background flex items-center justify-center" dir={direction}>
         <div className="text-center">
           <h1 className="text-2xl font-bold text-foreground mb-4">
-            {direction === 'rtl' ? 'الموصل غير موجود' : 'Livreur non trouvé'}
+            {t('profile.notFound')}
           </h1>
           <Button onClick={() => navigate('/')}>
-            {direction === 'rtl' ? 'العودة للرئيسية' : 'Retour à l\'accueil'}
+            {t('search.backToHome')}
           </Button>
         </div>
       </div>
@@ -179,7 +179,7 @@ const CourierProfile = () => {
               className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
             >
               <ArrowLeft className={`w-4 h-4 ${direction === 'rtl' ? 'rotate-180' : ''}`} />
-              <span>{direction === 'rtl' ? 'رجوع' : 'Retour'}</span>
+              <span>{t('profile.back')}</span>
             </button>
 
             {/* Profile Header */}
@@ -207,7 +207,7 @@ const CourierProfile = () => {
                   {courier.is_verified && (
                     <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium flex items-center gap-1">
                       <Shield className="w-4 h-4" />
-                      {direction === 'rtl' ? 'موثق' : 'Vérifié'}
+                      {t('profile.verified')}
                     </span>
                   )}
                   <span className={`px-3 py-1 rounded-full text-sm font-medium ${
@@ -216,8 +216,8 @@ const CourierProfile = () => {
                       : 'bg-muted text-muted-foreground'
                   }`}>
                     {courier.is_available 
-                      ? (direction === 'rtl' ? 'متاح الآن' : 'Disponible') 
-                      : (direction === 'rtl' ? 'غير متاح' : 'Indisponible')
+                      ? t('profile.availableNow')
+                      : t('profile.unavailable')
                     }
                   </span>
                 </div>
@@ -235,7 +235,7 @@ const CourierProfile = () => {
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Calendar className="w-4 h-4" />
-                    {direction === 'rtl' ? `عضو منذ ${memberSince}` : `Membre depuis ${memberSince}`}
+                    {t('profile.memberSince')} {memberSince}
                   </span>
                 </div>
 
@@ -248,7 +248,7 @@ const CourierProfile = () => {
                     </div>
                   </div>
                   <div className="text-sm text-muted-foreground">
-                    <span className="font-semibold text-foreground">{courier.total_deliveries}</span> {direction === 'rtl' ? 'توصيل' : 'livraisons'}
+                    <span className="font-semibold text-foreground">{courier.total_deliveries}</span> {t('profile.deliveries')}
                   </div>
                 </div>
               </div>
@@ -272,7 +272,7 @@ const CourierProfile = () => {
                   disabled={!courier.is_available}
                 >
                   <Phone className="w-5 h-5" />
-                  {direction === 'rtl' ? 'اتصال' : 'Appeler'}
+                  {t('profile.call')}
                 </Button>
               </div>
             </div>
@@ -288,10 +288,10 @@ const CourierProfile = () => {
               <div className="bg-card rounded-2xl border border-border p-6">
                 <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                   <Award className="w-5 h-5 text-primary" />
-                  {direction === 'rtl' ? 'نبذة عني' : 'À propos'}
+                  {t('profile.about')}
                 </h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  {courier.bio || (direction === 'rtl' ? 'لا توجد معلومات متاحة' : 'Aucune information disponible')}
+                  {courier.bio || t('profile.noInfo')}
                 </p>
               </div>
 
@@ -300,7 +300,7 @@ const CourierProfile = () => {
                 <div className="bg-card rounded-2xl border border-border p-6">
                   <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                     <Navigation className="w-5 h-5 text-primary" />
-                    {direction === 'rtl' ? 'مناطق التوصيل' : 'Zones de livraison'}
+                    {t('profile.deliveryZones')}
                   </h2>
                   <div className="flex flex-wrap gap-2">
                     {zones.map((zone, index) => (
@@ -319,11 +319,11 @@ const CourierProfile = () => {
               <div className="bg-card rounded-2xl border border-border p-6">
                 <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                   <ThumbsUp className="w-5 h-5 text-primary" />
-                  {direction === 'rtl' ? 'التقييمات' : 'Avis clients'}
+                  {t('profile.reviews')}
                 </h2>
                 <div className="text-center py-8 text-muted-foreground">
                   <Star className="w-12 h-12 mx-auto mb-3 text-muted-foreground/30" />
-                  <p>{direction === 'rtl' ? 'التقييمات قريباً...' : 'Avis bientôt disponibles...'}</p>
+                  <p>{t('profile.reviewsSoon')}</p>
                 </div>
               </div>
             </div>
@@ -333,14 +333,14 @@ const CourierProfile = () => {
               {/* Stats Card */}
               <div className="bg-card rounded-2xl border border-border p-6">
                 <h2 className="text-lg font-semibold text-foreground mb-4">
-                  {direction === 'rtl' ? 'الإحصائيات' : 'Statistiques'}
+                  {t('profile.stats')}
                 </h2>
                 <div className="space-y-4">
                   <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/50">
                     <div className="flex items-center gap-3">
                       <Package className="w-5 h-5 text-primary" />
                       <span className="text-muted-foreground">
-                        {direction === 'rtl' ? 'التوصيلات' : 'Livraisons'}
+                        {t('profile.deliveries')}
                       </span>
                     </div>
                     <span className="font-bold text-foreground">{courier.total_deliveries}</span>
@@ -349,7 +349,7 @@ const CourierProfile = () => {
                     <div className="flex items-center gap-3">
                       <Star className="w-5 h-5 text-accent" />
                       <span className="text-muted-foreground">
-                        {direction === 'rtl' ? 'التقييم' : 'Note'}
+                        {t('profile.rating')}
                       </span>
                     </div>
                     <span className="font-bold text-foreground">{courier.rating.toFixed(1)}/5</span>
@@ -358,13 +358,13 @@ const CourierProfile = () => {
                     <div className="flex items-center gap-3">
                       <TrendingUp className="w-5 h-5 text-green-500" />
                       <span className="text-muted-foreground">
-                        {direction === 'rtl' ? 'الحالة' : 'Statut'}
+                        {t('profile.status')}
                       </span>
                     </div>
                     <span className={`font-bold ${courier.is_available ? 'text-green-500' : 'text-muted-foreground'}`}>
                       {courier.is_available 
-                        ? (direction === 'rtl' ? 'متاح' : 'Disponible')
-                        : (direction === 'rtl' ? 'غير متاح' : 'Indisponible')
+                        ? t('courier.available')
+                        : t('courier.unavailable')
                       }
                     </span>
                   </div>
@@ -385,8 +385,8 @@ const CourierProfile = () => {
                       className={courier.latitude && courier.longitude ? 'bg-green-500 hover:bg-green-500/80' : ''}
                     >
                       {courier.latitude && courier.longitude 
-                        ? (direction === 'rtl' ? 'مفعّل' : 'Actif')
-                        : (direction === 'rtl' ? 'غير مفعّل' : 'Inactif')
+                        ? t('profile.gpsActive')
+                        : t('profile.gpsInactive')
                       }
                     </Badge>
                   </div>
@@ -396,13 +396,10 @@ const CourierProfile = () => {
               {/* Contact Card */}
               <div className="bg-gradient-to-br from-primary to-primary/80 rounded-2xl p-6 text-primary-foreground">
                 <h2 className="text-lg font-semibold mb-4">
-                  {direction === 'rtl' ? 'تواصل الآن' : 'Contactez maintenant'}
+                  {t('profile.contactNow')}
                 </h2>
                 <p className="text-primary-foreground/80 text-sm mb-4">
-                  {direction === 'rtl' 
-                    ? 'احصل على عرض سعر مجاني لتوصيلك'
-                    : 'Obtenez un devis gratuit pour votre livraison'
-                  }
+                  {t('profile.freeQuote')}
                 </p>
                 <Button 
                   variant="secondary" 
@@ -411,7 +408,7 @@ const CourierProfile = () => {
                   disabled={!courier.is_available}
                 >
                   <MessageCircle className="w-5 h-5" />
-                  {direction === 'rtl' ? 'إرسال رسالة' : 'Envoyer un message'}
+                  {t('profile.sendMessage')}
                 </Button>
               </div>
             </div>
