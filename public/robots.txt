@@ -12,3 +12,9 @@ Allow: /
 
 User-agent: *
 Allow: /
+ 
+ Sitemap: https://livereur.lovable.app/sitemap.xml
+ 
+ # Block admin pages from indexing
+ Disallow: /admin/
+ Disallow: /courier/dashboard

@@ -4,14 +4,22 @@ import HeroSection from '@/components/HeroSection';
 import CouriersSection from '@/components/CouriersSection';
 import BecomeSection from '@/components/BecomeSection';
 import Footer from '@/components/Footer';
-import LanguagePopup from '@/components/LanguagePopup';
+ import LanguagePopup from '@/components/LanguagePopup';
+ import SEO from '@/components/SEO';
+ import WebsiteJsonLd from '@/components/WebsiteJsonLd';
 
 const Index = () => {
-  return (
-    <LanguageProvider>
-      <div className="min-h-screen bg-background">
-        <LanguagePopup />
-        <Header />
+   return (
+     <LanguageProvider>
+       <div className="min-h-screen bg-background">
+         <SEO 
+           title="Livreur ADM - Trouvez un livreur près de chez vous"
+           description="La plateforme de mise en relation entre clients et livreurs locaux au Maroc. Rapide, local et fiable. Trouvez un livreur disponible dans votre ville."
+           url="https://livereur.lovable.app"
+         />
+         <WebsiteJsonLd />
+         <LanguagePopup />
+         <Header />
         <main>
           <HeroSection />
           <CouriersSection />
