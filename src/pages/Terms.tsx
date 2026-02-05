@@ -17,14 +17,14 @@
        {
          title: isArabic ? '1. قبول الشروط' : '1. Acceptation des conditions',
          content: isArabic 
-           ? 'باستخدام منصة Livreur ADM، فإنك توافق على الالتزام بهذه الشروط والأحكام. إذا كنت لا توافق على أي جزء من هذه الشروط، يرجى عدم استخدام خدماتنا.'
-           : 'En utilisant la plateforme Livreur ADM, vous acceptez d\'être lié par ces conditions générales d\'utilisation. Si vous n\'acceptez pas une partie de ces conditions, veuillez ne pas utiliser nos services.'
+            ? 'باستخدام منصة Livreur Autour de Moi، فإنك توافق على الالتزام بهذه الشروط والأحكام. إذا كنت لا توافق على أي جزء من هذه الشروط، يرجى عدم استخدام خدماتنا.'
+            : 'En utilisant la plateforme Livreur Autour de Moi, vous acceptez d\'être lié par ces conditions générales d\'utilisation. Si vous n\'acceptez pas une partie de ces conditions, veuillez ne pas utiliser nos services.'
        },
        {
          title: isArabic ? '2. وصف الخدمة' : '2. Description du service',
          content: isArabic 
-           ? 'Livreur ADM هي منصة تربط بين العملاء وعمال التوصيل المستقلين. نحن لا نوظف عمال التوصيل مباشرة، بل نوفر منصة للتواصل بين الطرفين.'
-           : 'Livreur ADM est une plateforme de mise en relation entre clients et livreurs indépendants. Nous n\'employons pas directement les livreurs, mais fournissons une plateforme de connexion entre les parties.'
+            ? 'Livreur Autour de Moi هي منصة تربط بين العملاء وعمال التوصيل المستقلين. نحن لا نوظف عمال التوصيل مباشرة، بل نوفر منصة للتواصل بين الطرفين.'
+            : 'Livreur Autour de Moi est une plateforme de mise en relation entre clients et livreurs indépendants. Nous n\'employons pas directement les livreurs, mais fournissons une plateforme de connexion entre les parties.'
        },
        {
          title: isArabic ? '3. التسجيل والحساب' : '3. Inscription et compte',
@@ -35,8 +35,8 @@
        {
          title: isArabic ? '4. المسؤولية' : '4. Responsabilité',
          content: isArabic 
-           ? 'Livreur ADM ليست مسؤولة عن أي نزاعات بين العملاء وعمال التوصيل. نحن نوفر فقط منصة للتواصل ولا نضمن جودة الخدمات المقدمة.'
-           : 'Livreur ADM n\'est pas responsable des litiges entre clients et livreurs. Nous fournissons uniquement une plateforme de mise en relation et ne garantissons pas la qualité des services fournis.'
+            ? 'Livreur Autour de Moi ليست مسؤولة عن أي نزاعات بين العملاء وعمال التوصيل. نحن نوفر فقط منصة للتواصل ولا نضمن جودة الخدمات المقدمة.'
+            : 'Livreur Autour de Moi n\'est pas responsable des litiges entre clients et livreurs. Nous fournissons uniquement une plateforme de mise en relation et ne garantissons pas la qualité des services fournis.'
        },
        {
          title: isArabic ? '5. حماية البيانات' : '5. Protection des données',
@@ -62,10 +62,10 @@
    return (
      <div className="min-h-screen bg-background" dir={isArabic ? 'rtl' : 'ltr'}>
        <SEO 
-         title={isArabic ? 'الشروط والأحكام - Livreur ADM' : 'Conditions Générales - Livreur ADM'}
+        title={isArabic ? 'الشروط والأحكام - Livreur Autour de Moi' : 'Conditions Générales - Livreur Autour de Moi'}
          description={isArabic 
-           ? 'الشروط والأحكام لاستخدام منصة Livreur ADM للتوصيل في المغرب'
-           : 'Conditions générales d\'utilisation de la plateforme Livreur ADM au Maroc'
+          ? 'الشروط والأحكام لاستخدام منصة Livreur Autour de Moi للتوصيل في المغرب'
+          : 'Conditions générales d\'utilisation de la plateforme Livreur Autour de Moi au Maroc'
          }
          url="https://livereur.lovable.app/terms"
        />

@@ -12,8 +12,8 @@
    const content = {
      title: isArabic ? 'من نحن' : 'À propos',
      subtitle: isArabic 
-       ? 'منصة Livreur ADM تربط بين العملاء وعمال التوصيل المحليين في المغرب'
-       : 'Livreur ADM connecte les clients aux livreurs locaux au Maroc',
+        ? 'منصة Livreur Autour de Moi تربط بين العملاء وعمال التوصيل المحليين في المغرب'
+        : 'Livreur Autour de Moi connecte les clients aux livreurs locaux au Maroc',
      back: isArabic ? 'العودة للرئيسية' : 'Retour à l\'accueil',
      mission: {
        title: isArabic ? 'مهمتنا' : 'Notre Mission',
@@ -38,7 +38,7 @@
    return (
      <div className="min-h-screen bg-background" dir={isArabic ? 'rtl' : 'ltr'}>
        <SEO 
-         title={isArabic ? 'من نحن - Livreur ADM' : 'À propos - Livreur ADM'}
+        title={isArabic ? 'من نحن - Livreur Autour de Moi' : 'À propos - Livreur Autour de Moi'}
          description={content.subtitle}
          url="https://livereur.lovable.app/about"
        />

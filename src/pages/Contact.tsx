@@ -34,7 +34,7 @@
        sending: isArabic ? 'جاري الإرسال...' : 'Envoi en cours...',
      },
      contact: {
-       email: 'contact@livreuradm.ma',
+        email: 'contact@livreurautourdemoi.ma',
        phone: '+212 5XX-XXXXXX',
        address: isArabic ? 'المغرب' : 'Maroc',
      },
@@ -97,7 +97,7 @@
    return (
      <div className="min-h-screen bg-background" dir={isArabic ? 'rtl' : 'ltr'}>
        <SEO 
-         title={isArabic ? 'اتصل بنا - Livreur ADM' : 'Contact - Livreur ADM'}
+        title={isArabic ? 'اتصل بنا - Livreur Autour de Moi' : 'Contact - Livreur Autour de Moi'}
          description={content.subtitle}
          url="https://livereur.lovable.app/contact"
        />

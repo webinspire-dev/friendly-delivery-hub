@@ -82,7 +82,7 @@
  
      // Cleanup function to reset title on unmount
      return () => {
-       document.title = 'Livreur ADM - Trouvez un livreur près de chez vous';
+      document.title = 'Livreur Autour de Moi - Trouvez un livreur près de chez vous';
      };
    }, [title, description, image, url, type, publishedTime, modifiedTime, author, noIndex]);
  
