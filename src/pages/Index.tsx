@@ -13,7 +13,7 @@ const Index = () => {
      <LanguageProvider>
        <div className="min-h-screen bg-background">
          <SEO 
-           title="Livreur ADM - Trouvez un livreur près de chez vous"
+          title="Livreur Autour de Moi - Trouvez un livreur près de chez vous"
            description="La plateforme de mise en relation entre clients et livreurs locaux au Maroc. Rapide, local et fiable. Trouvez un livreur disponible dans votre ville."
            url="https://livereur.lovable.app"
          />

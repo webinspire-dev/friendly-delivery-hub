@@ -2,7 +2,7 @@
    const jsonLd = {
      '@context': 'https://schema.org',
      '@type': 'WebSite',
-     name: 'Livreur ADM',
+    name: 'Livreur Autour de Moi',
      alternateName: 'Livreur Autour de Moi',
      url: 'https://livereur.lovable.app',
      description: 'La plateforme de mise en relation entre clients et livreurs locaux au Maroc. Rapide, local et fiable.',
@@ -16,7 +16,7 @@
      },
      publisher: {
        '@type': 'Organization',
-       name: 'Livreur ADM',
+      name: 'Livreur Autour de Moi',
        logo: {
          '@type': 'ImageObject',
          url: 'https://livereur.lovable.app/favicon.png',

@@ -24,10 +24,10 @@
    return (
      <div className="min-h-screen bg-background">
         <SEO 
-          title={isArabic ? 'الأخبار والمستجدات - Livreur ADM' : 'Nouveautés - Livreur ADM'}
+         title={isArabic ? 'الأخبار والمستجدات - Livreur Autour de Moi' : 'Nouveautés - Livreur Autour de Moi'}
           description={isArabic 
-            ? 'اكتشف آخر الأخبار والتحديثات من منصة Livreur ADM للتوصيل في المغرب'
-            : 'Découvrez les dernières actualités et mises à jour de Livreur ADM, votre plateforme de livraison au Maroc'
+           ? 'اكتشف آخر الأخبار والتحديثات من منصة Livreur Autour de Moi للتوصيل في المغرب'
+           : 'Découvrez les dernières actualités et mises à jour de Livreur Autour de Moi, votre plateforme de livraison au Maroc'
           }
           url="https://livereur.lovable.app/news"
         />

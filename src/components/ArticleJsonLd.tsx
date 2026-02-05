@@ -14,7 +14,7 @@
    image,
    datePublished,
    dateModified,
-   authorName = 'Livreur ADM',
+  authorName = 'Livreur Autour de Moi',
    url,
  }: ArticleJsonLdProps) => {
    const jsonLd = {
@@ -32,7 +32,7 @@
      },
      publisher: {
        '@type': 'Organization',
-       name: 'Livreur ADM',
+      name: 'Livreur Autour de Moi',
        logo: {
          '@type': 'ImageObject',
          url: 'https://livereur.lovable.app/favicon.png',

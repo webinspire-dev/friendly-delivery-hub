@@ -46,7 +46,7 @@
      return (
        <div className="min-h-screen bg-background">
         <SEO 
-          title={isArabic ? 'المقال غير موجود - Livreur ADM' : 'Article non trouvé - Livreur ADM'}
+          title={isArabic ? 'المقال غير موجود - Livreur Autour de Moi' : 'Article non trouvé - Livreur Autour de Moi'}
           description={isArabic ? 'المقال الذي تبحث عنه غير موجود' : 'L\'article que vous recherchez n\'existe pas'}
           noIndex={true}
         />
@@ -74,7 +74,7 @@
    return (
      <div className="min-h-screen bg-background">
       <SEO 
-        title={`${title} - Livreur ADM`}
+       title={`${title} - Livreur Autour de Moi`}
         description={excerpt}
         image={article.image_url || undefined}
         url={articleUrl}
