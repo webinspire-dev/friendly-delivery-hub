@@ -7,6 +7,8 @@
  import { Calendar, ArrowLeft } from 'lucide-react';
  import { format } from 'date-fns';
  import { fr, ar } from 'date-fns/locale';
+ import SEO from '@/components/SEO';
+ import ArticleJsonLd from '@/components/ArticleJsonLd';
  
  const NewsArticleContent = () => {
    const { id } = useParams<{ id: string }>();
@@ -43,6 +45,11 @@
    if (!article) {
      return (
        <div className="min-h-screen bg-background">
+        <SEO 
+          title={isArabic ? 'المقال غير موجود - Livreur ADM' : 'Article non trouvé - Livreur ADM'}
+          description={isArabic ? 'المقال الذي تبحث عنه غير موجود' : 'L\'article que vous recherchez n\'existe pas'}
+          noIndex={true}
+        />
          <Header />
          <main className="pt-24 pb-16">
            <div className="container mx-auto px-4 text-center">
@@ -61,9 +68,28 @@
  
    const title = isArabic ? article.title_ar || article.title : article.title;
    const content = isArabic ? article.content_ar || article.content : article.content;
+   const excerpt = content.substring(0, 160).replace(/\s+/g, ' ').trim() + '...';
+   const articleUrl = `https://livereur.lovable.app/news/${article.id}`;
  
    return (
      <div className="min-h-screen bg-background">
+      <SEO 
+        title={`${title} - Livreur ADM`}
+        description={excerpt}
+        image={article.image_url || undefined}
+        url={articleUrl}
+        type="article"
+        publishedTime={article.published_at || article.created_at}
+        modifiedTime={article.updated_at}
+      />
+      <ArticleJsonLd
+        title={title}
+        description={excerpt}
+        image={article.image_url || undefined}
+        datePublished={article.published_at || article.created_at}
+        dateModified={article.updated_at}
+        url={articleUrl}
+      />
        <Header />
        <main className="pt-24 pb-16">
          <div className="container mx-auto px-4 max-w-4xl">
