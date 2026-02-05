@@ -432,11 +432,13 @@ const CourierDashboard = () => {
                   <p className="font-medium text-foreground">{t('dashboard.availableForDelivery')}</p>
                   <p className="text-sm text-muted-foreground">{t('dashboard.availabilityDescription')}</p>
                 </div>
-                <Switch
-                  checked={isAvailable}
-                  onCheckedChange={handleAvailabilityToggle}
-                  disabled={isUpdatingAvailability}
-                />
+                <div dir="ltr">
+                  <Switch
+                    checked={isAvailable}
+                    onCheckedChange={handleAvailabilityToggle}
+                    disabled={isUpdatingAvailability}
+                  />
+                </div>
               </div>
               
               <div className={`p-4 rounded-xl ${isAvailable ? 'bg-green-500/10 border border-green-500/20' : 'bg-red-500/10 border border-red-500/20'}`}>
