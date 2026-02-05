@@ -448,21 +448,21 @@ const CourierDashboard = () => {
               </div>
 
               {/* GPS Section */}
-              <div className="p-4 rounded-xl bg-secondary/50">
+              <div className={`p-4 rounded-xl ${profile?.latitude ? 'bg-green-500/10 border border-green-500/20' : 'bg-secondary/50'}`}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${profile?.latitude ? 'bg-primary/10' : 'bg-muted'}`}>
-                      <Navigation className={`w-5 h-5 ${profile?.latitude ? 'text-primary' : 'text-muted-foreground'}`} />
+                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${profile?.latitude ? 'bg-green-500/20' : 'bg-muted'}`}>
+                      <Navigation className={`w-5 h-5 ${profile?.latitude ? 'text-green-600' : 'text-muted-foreground'}`} />
                     </div>
                     <div>
                       <p className="font-medium text-foreground">{t('dashboard.gps')}</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className={`text-sm ${profile?.latitude ? 'text-green-600' : 'text-muted-foreground'}`}>
                         {profile?.latitude ? t('dashboard.gpsActive') : t('dashboard.gpsNotActive')}
                       </p>
                     </div>
                   </div>
                   <Button 
-                    variant="outline" 
+                    variant={profile?.latitude ? "secondary" : "outline"}
                     size="sm" 
                     onClick={handleGetLocation}
                     disabled={isGettingLocation}
@@ -475,12 +475,14 @@ const CourierDashboard = () => {
                     ) : (
                       <>
                         <MapPin className="w-4 h-4" />
-                        {t('dashboard.enableGps')}
+                        {profile?.latitude ? t('dashboard.updateGps') : t('dashboard.enableGps')}
                       </>
                     )}
                   </Button>
                 </div>
-                <p className="text-xs text-muted-foreground mt-2">{t('dashboard.gpsDescription')}</p>
+                <p className={`text-xs mt-2 ${profile?.latitude ? 'text-green-600' : 'text-muted-foreground'}`}>
+                  {profile?.latitude ? t('dashboard.gpsActiveDescription') : t('dashboard.gpsDescription')}
+                </p>
               </div>
             </CardContent>
           </Card>
