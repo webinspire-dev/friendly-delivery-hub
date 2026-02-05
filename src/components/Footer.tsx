@@ -30,9 +30,9 @@ const Footer = () => {
           <div>
             <h4 className="font-semibold mb-4">Légal</h4>
             <ul className="space-y-2 text-background/70">
-              <li><a href="#" className="hover:text-primary transition-colors">{t('footer.about')}</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">{t('footer.contact')}</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">{t('footer.terms')}</a></li>
+              <li><a href="/about" className="hover:text-primary transition-colors">{t('footer.about')}</a></li>
+              <li><a href="/contact" className="hover:text-primary transition-colors">{t('footer.contact')}</a></li>
+              <li><a href="/terms" className="hover:text-primary transition-colors">{t('footer.terms')}</a></li>
             </ul>
           </div>
         </div>
