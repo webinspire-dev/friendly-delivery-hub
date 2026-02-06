@@ -53,6 +53,7 @@ export function useCouriers(options: UseCouriersOptions = {}) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    console.log('useCouriers effect triggered, isAdmin:', options.isAdmin);
     fetchCouriers();
   }, [options.city, options.vehicleType, options.availableOnly, options.verifiedOnly, options.userLat, options.userLng, options.maxDistance, options.isAdmin]);
 
@@ -61,13 +62,18 @@ export function useCouriers(options: UseCouriersOptions = {}) {
     setError(null);
 
     try {
+      console.log('Fetching couriers with isAdmin:', options.isAdmin);
+      
       let query = supabase
         .from('courier_profiles')
         .select('*');
       
       // Si l'utilisateur n'est pas admin, exclure les livreurs bloqués
       if (!options.isAdmin) {
+        console.log('Not admin, filtering blocked couriers');
         query = query.eq('is_blocked', false);
+      } else {
+        console.log('Admin mode: showing ALL couriers including blocked');
       }
 
       // Apply filters

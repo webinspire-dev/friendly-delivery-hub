@@ -6,8 +6,13 @@ import { Loader2 } from 'lucide-react';
 
 const CouriersSection = () => {
   const { t } = useLanguage();
-  const { isAdmin } = useAdminAuth();
-  const { couriers, isLoading } = useCouriers({ limit: 6, isAdmin });
+  const { isAdmin, authChecked } = useAdminAuth();
+  
+  // Ne passer isAdmin que si authChecked est vrai, sinon undefined pour éviter la race condition
+  const { couriers, isLoading } = useCouriers({ 
+    limit: 6, 
+    isAdmin: authChecked ? isAdmin : undefined 
+  });
 
   return (
     <section id="couriers" className="py-20 bg-secondary/30">

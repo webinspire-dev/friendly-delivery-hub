@@ -13,7 +13,7 @@ const SearchResults = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { t, direction } = useLanguage();
-  const { isAdmin } = useAdminAuth();
+  const { isAdmin, authChecked } = useAdminAuth();
   
   const city = searchParams.get('city') || '';
   const userLat = parseFloat(searchParams.get('lat') || '0');
@@ -26,6 +26,7 @@ const SearchResults = () => {
   const [maxDistance, setMaxDistance] = useState<number>(50); // km
 
   // Fetch real couriers from database
+  // Ne passer isAdmin que si authChecked est vrai
   const { couriers, isLoading } = useCouriers({
     city: isNearbyMode ? undefined : city,
     vehicleType: vehicleFilter,
@@ -34,7 +35,7 @@ const SearchResults = () => {
     userLat: isNearbyMode ? userLat : undefined,
     userLng: isNearbyMode ? userLng : undefined,
     maxDistance: isNearbyMode ? maxDistance : undefined,
-    isAdmin, // Si admin, affiche tous les livreurs
+    isAdmin: authChecked ? isAdmin : undefined,
   });
 
   const availableCouriers = useMemo(() => 
