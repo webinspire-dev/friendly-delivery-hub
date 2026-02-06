@@ -7,11 +7,13 @@ import { Button } from '@/components/ui/button';
 import { MapPin, SlidersHorizontal, ArrowLeft, Bike, Car, Search, Navigation, Loader2 } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { useCouriers } from '@/hooks/useCouriers';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 
 const SearchResults = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { t, direction } = useLanguage();
+  const { isAdmin } = useAdminAuth();
   
   const city = searchParams.get('city') || '';
   const userLat = parseFloat(searchParams.get('lat') || '0');
@@ -32,6 +34,7 @@ const SearchResults = () => {
     userLat: isNearbyMode ? userLat : undefined,
     userLng: isNearbyMode ? userLng : undefined,
     maxDistance: isNearbyMode ? maxDistance : undefined,
+    isAdmin, // Si admin, affiche tous les livreurs
   });
 
   const availableCouriers = useMemo(() => 
