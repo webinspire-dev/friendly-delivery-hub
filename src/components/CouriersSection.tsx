@@ -1,11 +1,13 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import CourierCard from './CourierCard';
 import { useCouriers } from '@/hooks/useCouriers';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { Loader2 } from 'lucide-react';
 
 const CouriersSection = () => {
   const { t } = useLanguage();
-  const { couriers, isLoading } = useCouriers({ limit: 6 });
+  const { isAdmin } = useAdminAuth();
+  const { couriers, isLoading } = useCouriers({ limit: 6, isAdmin });
 
   return (
     <section id="couriers" className="py-20 bg-secondary/30">

@@ -27,6 +27,7 @@ interface UseCouriersOptions {
   userLng?: number;
   maxDistance?: number;
   limit?: number;
+  isAdmin?: boolean; // Si true, affiche tous les livreurs (y compris bloqués)
 }
 
 // Calculate distance between two GPS points (Haversine formula)
@@ -53,7 +54,7 @@ export function useCouriers(options: UseCouriersOptions = {}) {
 
   useEffect(() => {
     fetchCouriers();
-  }, [options.city, options.vehicleType, options.availableOnly, options.verifiedOnly, options.userLat, options.userLng, options.maxDistance]);
+  }, [options.city, options.vehicleType, options.availableOnly, options.verifiedOnly, options.userLat, options.userLng, options.maxDistance, options.isAdmin]);
 
   const fetchCouriers = async () => {
     setIsLoading(true);
@@ -62,8 +63,12 @@ export function useCouriers(options: UseCouriersOptions = {}) {
     try {
       let query = supabase
         .from('courier_profiles')
-        .select('*')
-        .eq('is_blocked', false); // Always exclude blocked couriers
+        .select('*');
+      
+      // Si l'utilisateur n'est pas admin, exclure les livreurs bloqués
+      if (!options.isAdmin) {
+        query = query.eq('is_blocked', false);
+      }
 
       // Apply filters
       if (options.city) {
@@ -74,13 +79,15 @@ export function useCouriers(options: UseCouriersOptions = {}) {
         query = query.eq('vehicle_type', options.vehicleType);
       }
 
-      // In proximity mode, only show available couriers by default
+      // In proximity mode, only show available couriers by default (sauf pour admin)
       // In city mode, respect the availableOnly filter
-      if (options.userLat && options.userLng) {
-        // Proximity mode: only show available couriers
-        query = query.eq('is_available', true);
-      } else if (options.availableOnly) {
-        query = query.eq('is_available', true);
+      if (!options.isAdmin) {
+        if (options.userLat && options.userLng) {
+          // Proximity mode: only show available couriers
+          query = query.eq('is_available', true);
+        } else if (options.availableOnly) {
+          query = query.eq('is_available', true);
+        }
       }
 
       if (options.verifiedOnly) {
